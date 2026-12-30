@@ -11,8 +11,6 @@
   const siteNames={
     sjtu:'Shanghai Jiao Tong University',sai:'School of Artificial Intelligence · AAIL',
     pku:'Wangxuan Institute · Peking University',thunlp:'THUNLP · Tsinghua University',
-    nankai:'Nankai University',robot:'Institute of Robotics and Information Automation',
-    zzfls:'Zhengzhou Foreign Language School'
   }
   const places=[...education,...experience]
   const root=$('#globe')
@@ -62,7 +60,7 @@
         const record=places.find(item=>item.site===site)
         const logo=`<img src="assets/marks/${record.mark}" alt="">`
         const mark=site==='nankai'?`<a class="atlas-insignia" href="field.html" aria-label="Open Tactic Gallery">${logo}<img src="assets/field-marks/nankai-defense.svg" alt=""></a>`:logo
-        return `<div class="atlas-record">${mark}<a href="#at-${site}">${siteNames[site]}</a><span>${record.dates}</span></div>`
+        return `<div class="atlas-record">${mark}<a href="#at-${site}">${siteNames[site] || record.name}</a><span>${record.dates}</span></div>`
       }).join('')
     }
     $('.atlas-place').innerHTML='<h3>'+city.name+'</h3>'+body
