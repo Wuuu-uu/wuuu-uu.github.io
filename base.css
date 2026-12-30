@@ -1,0 +1,44 @@
+@font-face {
+  font-family: Hanken;
+  src: url(assets/fonts/hanken-grotesk.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url(assets/fonts/newsreader.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --ink: #132942;
+  --blue: #184eb6;
+  --paper: #fdfefd;
+  --basalt: #171c18;
+  --moss: #82886c;
+  --sand: #e5d9bf;
+  --serif: Newsreader, "Songti SC", "STSong", Georgia, serif;
+  --sans: Hanken, "PingFang SC", "Microsoft Yahei", sans-serif;
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, figure, button { margin: 0; }
+a, button { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; background: none; padding: 0; border: none; cursor: pointer; }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+img, svg, canvas { display: block; }
+.icon {
+  width: 1.15em; height: 1.15em; stroke: currentColor; stroke-width: 1.55;
+  fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none;
+}
+#loom { position: fixed; pointer-events: all; inset: 0; z-index: 100; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

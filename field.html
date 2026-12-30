@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+
+  <meta name="description" content="Tactic Gallery · Lin Wu">
+  <title>Tactic Gallery</title>
+  <link rel="icon" href="assets/art/mark.svg">
+  <link rel="preload" as="image" href="assets/gallery/portrait.png">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="field.css">
+  <script defer src="albums.js"></script>
+
+  <script defer src="common.js"></script>
+  <script defer src="assets/gallery/pixels.js"></script>
+  <script defer src="field.js"></script>
+  <script defer src="weave.js"></script>
+</head>
+<body class="field" data-scene="cover">
+  <main>
+    <canvas id="contours" aria-hidden="true"></canvas>
+    <section id="cover" aria-labelledby="masthead">
+      <header class="bar">
+        <a class="return" href="index.html"><span data-icon="back"></span>Lin Wu</a>
+        <img src="assets/art/mark.svg" class="signature" width="56" height="38" alt="">
+      </header>
+      <div class="portrait">
+        <img id="silhouette" src="assets/gallery/portrait.png" width="1024" height="1536" alt="Lin Wu in profile wearing a black helmet" fetchpriority="high">
+      </div>
+      <div class="title-block">
+        <h1 id="masthead"><span>Tactic</span> <span>Gallery</span></h1>
+        <a id="open-album" href="#portrait">
+          <span class="miniatures" aria-hidden="true"></span>
+          <span id="action">View portrait</span>
+          <svg width="52" height="16" viewBox="0 0 52 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 8H51M44 1L51 8L44 15"/></svg>
+        </a>
+      </div>
+      <a class="scroll-cue" href="#activities">Association &amp; events <span data-icon="down"></span></a>
+    </section>
+    <section id="activities" aria-labelledby="association">
+      <div class="history">
+        <div class="association">
+          <img class="crest" src="assets/field-marks/nankai-defense.svg" width="1056" height="1263" alt="Association crest" loading="lazy">
+          <div>
+            <h2 id="association"><span>Nankai University</span> National Defense and Military Association</h2>
+            <p>Founding member and first head of the Competitions Department</p>
+          </div>
+        </div>
+        <div class="events">
+          <article>
+            <img src="assets/field-marks/monsoon-ii.svg" width="784" height="784" alt="Operation Monsoon II patch" loading="lazy">
+            <div>
+              <time datetime="2026-08-01">1 August 2026</time>
+              <h3>Operation <span>Monsoon II</span></h3>
+            </div>
+          </article>
+          <article>
+            <img src="assets/field-marks/xuanwu.svg" width="1548" height="1140" alt="Operation Xuanwu patch" loading="lazy">
+            <div>
+              <time datetime="2026-10-24">24 October 2026</time>
+              <h3>Operation <span>Xuanwu</span></h3>
+            </div>
+          </article>
+        </div>
+      </div>
+      <a href="#cover" class="up-cover">Back to top <span data-icon="up"></span></a>
+    </section>
+    <section id="index" hidden aria-labelledby="series-title" class="sheet">
+      <header class="bar">
+        <a href="#" class="to-cover"><span data-icon="back"></span>Tactic Gallery</a>
+        <nav aria-label="Other dates" id="series"></nav>
+      </header>
+      <div class="album">
+        <h2 id="series-title" aria-live="polite"></h2>
+        <div id="frames"></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="viewer" aria-label="Photograph">
+    <div class="blackout"></div>
+    <div id="stage"></div>
+    <div class="viewer-bar">
+      <button id="back" type="button"><span data-icon="back"></span><span>Overview</span></button>
+      <button id="enlarge" type="button" aria-label="Zoom in"></button>
+    </div>
+    <div class="viewer-nav">
+      <button id="prev" type="button" data-icon="back" aria-label="Previous photograph"></button>
+      <p id="caption" aria-live="polite"></p>
+      <button id="next" type="button" data-icon="forward" aria-label="Next photograph"></button>
+    </div>
+  </dialog>
+</body>
+</html>

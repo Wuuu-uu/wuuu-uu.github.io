@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Lin Wu (武霖) · Agentic AI Lab, Shanghai Jiao Tong University. Reinforcement learning for language model agents and multi-agent collaboration.">
+  <title>Lin Wu 武霖 · Shanghai Jiao Tong University</title>
+  <link rel="icon" href="assets/art/mark.svg">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="academic.css">
+  <link rel="stylesheet" href="globe.css">
+  <script defer src="profile.js"></script>
+  <script defer src="papers.js"></script>
+
+  <script defer src="common.js"></script>
+  <script defer src="academic.js"></script>
+  <script defer src="assets/globe/atlas.js"></script>
+  <script defer src="globe.js"></script>
+  <script defer src="weave.js"></script>
+</head>
+<body class="academic" id="top">
+  <header class="site-top">
+    <div class="page bar">
+      <a class="signature" href="#top" aria-label="Lin Wu"><img src="assets/art/mark.svg" width="50" height="34" alt="LW"></a>
+      <nav id="toc"></nav>
+      <button type="button" id="menu" aria-controls="toc" aria-expanded="false"></button>
+    </div>
+  </header>
+  <main class="page">
+    <section class="intro" id="about" aria-labelledby="name">
+      <h1 id="name"></h1>
+      <button id="portrait" type="button"></button>
+      <div id="bio"></div>
+      <div class="contact"></div>
+    </section>
+    <section id="news"><h2 data-text="news"></h2><div class="timeline"></div></section>
+    <section id="papers">
+      <div class="section-head">
+        <h2 data-text="papers"></h2>
+        <label class="find"><span data-icon="search"></span><input id="search" type="search" autocomplete="off"></label>
+      </div>
+      <div class="filters"></div>
+      <aside id="edition" hidden></aside>
+      <div id="publications"></div>
+      <p id="empty" role="status" hidden></p>
+    </section>
+    <section id="experience"><h2 data-text="experience"></h2><ul class="institutions"></ul></section>
+    <section id="education"><h2 data-text="education"></h2><ul class="institutions"></ul></section>
+    <section id="honors"><h2 data-text="honors"></h2><div class="timeline"></div></section>
+    <section id="atlas" aria-labelledby="atlas-heading"><h2 id="atlas-heading" data-text="atlas"></h2><div id="globe"></div></section>
+  </main>
+  <footer class="page site-foot">
+    <span>© 2026 Lin Wu</span>
+    <a href="#top" class="up"><span data-text="top"></span><span data-icon="up"></span></a>
+    <a class="seam" href="field.html" title="Habit" aria-label="Habit">
+      <span data-text="gallery"></span>
+      <span class="tag"><img src="assets/art/mark.svg" alt="" width="36" height="24"></span>
+    </a>
+  </footer>
+  <div id="notice" role="status"></div>
+  <dialog id="copy-manually">
+    <form method="dialog"><button value="close" data-text="close"></button></form>
+    <label for="source-copy" data-text="manual"></label>
+    <textarea id="source-copy" readonly rows="10"></textarea>
+  </dialog>
+  <dialog id="lightbox" aria-labelledby="caption">
+    <div class="light-head">
+      <div id="caption"></div>
+      <button type="button" id="zoom"></button>
+      <button type="button" id="dismiss" data-icon="close" autofocus></button>
+    </div>
+    <div id="pan" tabindex="0"><img id="enlarged" alt=""></div>
+  </dialog>
+</body>
+</html>

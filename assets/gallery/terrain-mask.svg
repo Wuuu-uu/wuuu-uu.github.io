@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 724 1086">
+  <defs>
+    <filter id="feather" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <path filter="url(#feather)" fill="black" stroke="black" stroke-width="61" stroke-linejoin="round"
+    d="M219 286 Q352 180 446 304 L510 305 L527 391 L437 398 L453 465 L421 511 L527 576 L530 613 L722 793 L713 825 L583 746 L544 770 L503 742 L396 844 L386 916 L473 1086 L84 1086 L111 928 L76 880 L118 813 L114 723 Q57 506 152 526 L212 418 L267 420 Z"/>
+</svg>

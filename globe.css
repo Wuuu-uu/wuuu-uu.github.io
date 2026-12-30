@@ -1,0 +1,74 @@
+#globe {
+  display:grid; grid-template-columns:43% 1fr; gap:6%; align-items:center;
+  margin-top:24px; color:var(--ink);
+}
+.atlas-stage { min-width:0; margin:0 auto; width:min(100%,416px); text-align:center }
+.atlas-map { position:relative; isolation:isolate }
+.atlas-earth {
+  width:100%; aspect-ratio:1; touch-action:none; cursor:grab;
+  border-radius:50%; margin:auto;
+}
+.atlas-earth:active { cursor:grabbing }
+#globe :focus-visible { outline:2px solid var(--blue); outline-offset:3px }
+.map-labels button {
+  position:absolute; left:0; top:0; white-space:nowrap;
+  display:flex; align-items:center; justify-content:center;
+  height:40px; font:600 13px/1 var(--sans); color:#144275;
+  padding:0 8px;
+}
+.map-labels button::before {
+  position:absolute; inset:9px 0; content:""; background:#ffffffef;
+  z-index:-1; border-radius:4px; box-shadow:0 1px 4px #2e56861f;
+}
+#globe .map-labels [aria-pressed=true] { color:white }
+.map-labels [aria-pressed=true]::before { background:#164fae }
+.map-labels [data-city^=san-][aria-pressed=true]::before { background:#964504 }
+.atlas-reset { display:inline-flex; gap:6px; align-items:center; color:var(--faint); font-size:14px; min-height:40px }
+.atlas-info { min-width:0 }
+.city-group p { display:flex; gap:9px; align-items:center; font-weight:600 }
+.city-group p::before { content:""; width:9px; height:9px; background:var(--blue); border-radius:50% }
+.conferences p::before { border-radius:0; transform:rotate(45deg); background:#ad5519 }
+.city-group+ .city-group { margin-top:10px }
+.city-group div { display:flex; align-items:center; gap:0 clamp(14px,2vw,29px); flex-wrap:wrap }
+.city-group button { min-height:44px; color:#536780; font-size:16px; font-weight:500 }
+.city-group [aria-pressed=true] { color:var(--blue); text-decoration:underline; text-underline-offset:6px; font-weight:650 }
+.conferences [aria-pressed=true] { color:#914608 }
+.atlas-place { border-top:1px solid var(--line); margin-top:14px; padding-top:24px; min-height:222px }
+.atlas-place h3 { font:500 33px/1 var(--serif); letter-spacing:-.025em; margin-bottom:14px }
+.atlas-record { display:grid; grid-template-columns:46px 1fr auto; align-items:center; gap:14px; min-height:59px }
+.atlas-record>img,.atlas-insignia img { width:100%; height:42px; object-fit:contain }
+.atlas-record span { color:var(--faint); font-size:14px; white-space:nowrap }
+.atlas-record a,.conference-detail a { font-weight:550; color:var(--ink); line-height:1.32 }
+.atlas-insignia { position:relative; display:block; height:44px }
+.atlas-insignia img { position:absolute; inset:0; backface-visibility:hidden; transition:transform .55s }
+.atlas-insignia img:last-child { transform:rotateY(-180deg) }
+.atlas-insignia:is(:hover,:focus-visible) img:first-child { transform:rotateY(180deg) }
+.atlas-insignia:is(:hover,:focus-visible) img:last-child { transform:rotateY(0) }
+.institutions li[id] { scroll-margin-top:94px }
+.conference-detail { display:grid; grid-template-columns:32% 1fr; gap:18px; align-items:center; padding-top:5px }
+.atlas-paper img { width:100%; height:106px; object-fit:contain }
+.conference-detail .venue-link { display:inline-flex; align-items:center; gap:6px; color:#914608; font-size:14px; margin-bottom:8px }
+.conference-detail a:last-child { display:block }
+@media(max-width:980px) {
+  #globe { grid-template-columns:41% 1fr; gap:4% }
+  .map-labels button { font-size:12px; padding:0 6px }
+  .atlas-record { grid-template-columns:40px 1fr auto; font-size:15px; gap:10px }
+  .city-group button { font-size:15px }
+}
+@media(max-width:810px) {
+  #globe { grid-template-columns:100%; gap:12px; margin-top:14px }
+  .atlas-stage { width:min(90%,318px) }
+  .atlas-info { margin:auto; width:min(100%,484px) }
+  .atlas-place { min-height:250px; margin-top:9px; padding-top:20px }
+  .city-group div { gap:0 clamp(13px,4vw,23px) }
+  .city-group + .city-group { margin-top:5px }
+  .atlas-record { grid-template-columns:40px 1fr; gap:1px 12px; margin-block:10px }
+  .atlas-record>img,.atlas-insignia { grid-row:1/3 }
+  .atlas-record span { grid-column:2; font-size:13px }
+  .conference-detail { font-size:15px; gap:12px }
+}
+@media(max-width:375px) {
+  .city-group div { gap:0 11px }
+  .city-group button { font-size:14px }
+  .map-labels button { font-size:11px }
+}
