@@ -6,7 +6,7 @@
     {id:'tianjin',name:'Tianjin',loc:[117.201,39.084],offset:[.37,-.16],sites:['nankai','robot']},
     {id:'zhengzhou',name:'Zhengzhou',loc:[113.625,34.747],offset:[-.32,.11],sites:['zzfls']},
     {id:'san-diego',name:'San Diego',loc:[-117.161,32.716],offset:[.32,.25],paper:'teachmaster',conference:'ACL 2026',source:urls.acl},
-    {id:'san-francisco',name:'San Francisco',loc:[-122.419,37.775],offset:[-.3,-.26],paper:'coevoke',conference:'ICLR 2027',source:'https://iclr.cc/Conferences/2027'}
+    {id:'san-francisco',name:'San Francisco',loc:[-122.419,37.775],offset:[-.3,-.26],paper:'coevoke',conference:catalogue.coevoke.venue,source:urls.iclr}
   ]
   const siteNames={
     sjtu:'Shanghai Jiao Tong University',sai:'School of Artificial Intelligence · AAIL',
@@ -14,7 +14,7 @@
   }
   const places=[...education,...experience]
   const root=$('#globe')
-  const list=cities=>cities.map(c=>`<button type="button" data-city="${c.id}">${c.name}</button>`).join('')
+  const list=cities=>cities.map(c=>`<button type="button" data-city="${c.id}"${c.paper?' class="conference"':''}>${c.name}</button>`).join('')
   root.innerHTML=`<div class="atlas-stage">
     <div class="atlas-map">
       <canvas class="atlas-earth" tabindex="0" aria-label="Rotatable globe. Drag to rotate, use arrow keys to turn, or press Home to recenter."></canvas>

@@ -22,7 +22,7 @@
 }
 #globe .map-labels [aria-pressed=true] { color:white }
 .map-labels [aria-pressed=true]::before { background:#164fae }
-.map-labels [data-city^=san-][aria-pressed=true]::before { background:#964504 }
+.map-labels .conference[aria-pressed=true]::before { background:#964504 }
 .atlas-reset { display:inline-flex; gap:6px; align-items:center; color:var(--faint); font-size:14px; min-height:40px }
 .atlas-info { min-width:0 }
 .city-group p { display:flex; gap:9px; align-items:center; font-weight:600 }

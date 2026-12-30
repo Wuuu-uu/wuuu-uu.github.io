@@ -42,7 +42,7 @@ main { isolation:isolate }
 .bar nav a:hover { text-decoration:underline; text-underline-offset:.32em }
 .portrait {
   --size:min(56vw,91vh,1024px);
-  width:var(--size); aspect-ratio:2/3; position:absolute; pointer-events:none;
+  width:var(--size); aspect-ratio:2/3; position:absolute; cursor:zoom-in;
   left:calc(27vw - var(--size)*.445); top:calc(15% - var(--size)*.337);
   --fade:linear-gradient(90deg,transparent,black 10%,black 98.4%,transparent);
 }
@@ -53,6 +53,8 @@ main { isolation:isolate }
 }
 .portrait::before { content:""; background:url(assets/gallery/terrain-mask.svg) center/100% 100% }
 .portrait img { mix-blend-mode:screen }
+.portrait:focus-visible { outline:none }
+.portrait:focus-visible::after { content:""; position:absolute; inset:28% 18%; outline:2px solid currentColor; border-radius:4px }
 .title-block {
   position:absolute; left:54%; top:51%;
   display:flex; flex-direction:column; align-items:flex-start;
@@ -90,6 +92,7 @@ body[data-scene="index"] #contours { opacity:.26 }
 .sheet .bar nav a { font-size:.96em }
 .sheet .bar nav a::after { content:""; border:solid currentColor; border-width:1px 1px 0 0; width:.52em; height:.52em; transform:rotate(45deg) }
 .album { margin:auto 0; padding:6vh 0 10vh }
+#series-title time { display:block; font:500 clamp(16px,1.4vw,24px)/1.25 var(--sans); margin-top:.55em; color:#c2c2bf; letter-spacing:.01em }
 h2 { font-size:clamp(52px,min(7vw,13vh),174px); line-height:1; margin-bottom:6vh }
 #frames {
   display:grid; align-items:center; grid-template-columns:repeat(4,minmax(0,1fr));
@@ -206,7 +209,6 @@ body:has(#viewer[open]) { overflow:hidden }
 .events article+article img { width:min(16vw,25svh,272px) }
 .events h3 { margin:0; font:360 clamp(34px,3.5vw,65px)/1.02 var(--serif); text-wrap:balance; letter-spacing:-.033em }
 .events h3 span { display:block }
-.events:has(.event-photos) article:last-child div { padding-bottom:44px }
 .events time { font-size:.98em; margin-bottom:1.05em }
 .event-photos .icon { transition:transform .3s var(--ease) }
 .event-photos:hover .icon { transform:translateX(4px) }
@@ -223,7 +225,6 @@ body:has(#viewer[open]) { overflow:hidden }
   .events article { display:grid; grid-template-columns:36% 1fr; gap:5vw }
   .events article img { width:80%; margin:auto }
   .events article+article img { width:100% }
-  .events:has(.event-photos) article:last-child div { padding-bottom:0 }
   .events h3 { font-size:clamp(27px,7vw,39px) }
   .events time { font-size:14px; margin-bottom:.65em }
 }

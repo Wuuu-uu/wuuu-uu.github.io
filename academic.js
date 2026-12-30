@@ -18,40 +18,23 @@ async function copyText(value, message) {
 
 const external = (url,text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`
 const papers = paperOrder.map(id => ({id,...catalogue[id]}))
-const isSubmission = paper => Boolean(paper.records?.[0][2])
 const preprint = paper => 'https://arxiv.org/abs/' + paper.arxiv
-const primaryURL = p => isSubmission(p) ? review(p.records[0][0]) : p.url || preprint(p)
-const venue = p => isSubmission(p) ? p.records[0][1] + ' · Submitted'
-  : p.venue || 'Preprint · ' + p.year
+const primaryURL = p => p.url || preprint(p)
+const venue = p => p.venue || 'arXiv preprint · ' + p.year
 
 function citation(p, version=0) {
-  const submission = isSubmission(p)
-  const authors = version === 1 && p.previousAuthors ? p.previousAuthors : p.authors
-  const data = {title:`{${p.title}}`,author:authors.split(', ').join(' and '),year:p.year}
-  let key, type
-  if (submission) {
-    key = authors.split(',')[0].split(' ').at(-1).toLowerCase() + p.year + p.id + (version ? 'iclr' : '')
-    type = 'unpublished'
-    data.note = 'Submitted to ' + p.records[version][1].replaceAll(' · ', ' ')
-  } else {
-    const {key:bibKey, ...fields} = p.bib
-    key = bibKey
-    type = fields.booktitle ? 'inproceedings' : 'misc'
-    Object.assign(data, fields)
-    if (p.arxiv) Object.assign(data, {eprint:p.arxiv,archivePrefix:'arXiv'})
-  }
-  data.url = submission ? review(p.records[version][0]) : primaryURL(p)
+  const work=p.versions?.[version] || p
+  const {key,type=work.bib.booktitle?'inproceedings':'misc',...fields}=work.bib
+  const data={title:`{${p.title}}`,author:work.authors.split(', ').join(' and '),year:p.year,...fields}
+  if (work.arxiv && !fields.booktitle) Object.assign(data,{eprint:work.arxiv,archivePrefix:'arXiv'})
+  data.url=primaryURL(work)
   const lines = Object.entries(data).map(([k,v])=>`  ${k} = {${v}}`)
   return `@${type}{${key},\n${lines.join(',\n')}\n}`
 }
 
 function artwork(p, i=0) {
-  if (!isSubmission(p)) return {src:'assets/papers/'+p.id+'.webp', source:p.figure}
-  const [,batch,asset,number,page] = p.records[i]
-  return {
-    src:'local/figures/'+asset+'.webp',
-    source:`${batch} · Fig. ${number}, p. ${page}`
-  }
+  const work=p.versions?.[i] || p
+  return {src:work.image || 'assets/papers/'+p.id+'.webp',source:work.figure}
 }
 
 function paperRow(p) {
@@ -59,14 +42,12 @@ function paperRow(p) {
   const authors = p.authors.split(', ').map(name => name === profile.name ?
     `<strong>${name}</strong>` : `<span>${name}</span>`).join(', ')
   const primary = primaryURL(p)
-  const links = {PDF: isSubmission(p) ? 'https://openreview.net/pdf?id='+p.records[0][0] :
-    p.pdf || 'https://arxiv.org/pdf/'+p.arxiv}
+  const links = {PDF:p.pdf || 'https://arxiv.org/pdf/'+p.arxiv}
   if (p.arxiv) links.arXiv = preprint(p)
   Object.assign(links,p.links)
-  if (p.records?.length === 1) links.OpenReview = review(p.records[0][0])
   const actions = Object.entries(links).map(([name,url])=>external(url,name)).join('')
-  const versions = p.records?.length>1 ? `<div class="versions">${p.records.map(([id,batch],i)=>
-    `<div>${external(review(id),batch+' '+icon('arrow'))}
+  const versions = p.versions?.length>1 ? `<div class="versions">${p.versions.map(({url,label:batch},i)=>
+    `<div>${external(url,batch+' '+icon('arrow'))}
        <button data-figure="${i}">View figure</button>
        <button class="bib" data-version="${i}" aria-label="${label('bib')} · ${batch}">BibTeX ${icon('copy')}</button></div>`).join('')}</div>` : ''
   return `<article id="${p.id}">
@@ -91,11 +72,12 @@ function paperRow(p) {
   </article>`
 }
 
+const hasVenue = p => Boolean(p.venue && !p.versions)
 const filters = {
   all: {name:'All', match:()=>true},
   lead:{name:'First author',match:p=>p.authors.startsWith(profile.name+',')},
-  accepted:{name:'Accepted', match:p=>Boolean(p.venue)},
-  other:{name:localEdition?'Submissions':'Preprints',match:p=>!p.venue}
+  published:{name:'Published',match:hasVenue},
+  other:{name:edition?.other || 'Preprints',match:p=>!hasVenue(p)}
 }
 let activeFilter='all'
 const search = $('#search')
@@ -103,7 +85,7 @@ function applyFilters() {
   const q = search.value.toLowerCase().trim()
   let shown = 0
   for (const p of papers) {
-    const haystack = [p.id, p.title, p.authors, venue(p), ...p.records?.flat() || [], p.alt].join(' ').toLowerCase()
+    const haystack = [p.id,p.title,p.authors,venue(p),p.arxiv,p.bib?.doi,...p.keywords || [],p.alt].join(' ').toLowerCase()
     const visible = filters[activeFilter].match(p) && haystack.includes(q)
     document.getElementById(p.id).hidden = !visible
     if(visible) shown++
@@ -166,7 +148,7 @@ function showImage(src,caption,alt) {
 $('#enlarged').onclick=zoom.onclick=()=>changeZoom(!$('#pan').classList.contains('magnified'))
 $('#dismiss').onclick=()=>lightbox.close()
 lightbox.onclick=e=>{if(e.target===lightbox) lightbox.close()}
-$('#portrait').onclick=()=>showImage(profile.photo,profile.name+' · '+profile.hanzi,profile.name)
+$('#portrait').onclick=()=>showImage(profile.photo,profile.name,profile.name)
 
 function menu(open) {
   $('.bar').classList.toggle('open',open)
@@ -202,20 +184,20 @@ function institutions(id, rows) {
   }).join('')
 }
 
-const nav = {about:label('about'),news:'News',papers:label('papers'),experience:'Experience',education:label('education'),honors:'Honors',atlas:label('atlas')}
+const nav = {about:label('about'),news:'Activity',papers:label('papers'),experience:'Experience',education:label('education'),honors:'Honors',atlas:label('atlas')}
 $('#toc').innerHTML = Object.entries(nav).map(([key,name])=>`<a href="#${key}">${name}</a>`).join('')
 $('#toc').setAttribute('aria-label',label('nav'))
 $('#menu').setAttribute('aria-label',label('nav'))
 menu(false)
-$('#name').innerHTML=`<span>${profile.name}</span> <span class="native-name">${profile.hanzi}</span>`
+$('#name').textContent=profile.name
 $('#portrait').innerHTML=`<img src="${profile.photo}" alt="${profile.name}" width="960" height="1280">`
 $('#portrait').setAttribute('aria-label','Enlarge portrait of Lin Wu')
 $('#portrait').title='Enlarge portrait'
 $('#bio').innerHTML=intro.map(para=>`<p>${para}</p>`).join('')
 $('.contact').innerHTML=`<span class="mail"><a href="mailto:${profile.email}">${icon('letter')}${profile.email}</a>
   <button id="copy-email" aria-label="${label('copy')}" title="${label('copy')}">${icon('copy')}</button></span>
-  ${external(profile.links.GitHub,'<img src="assets/icons/github.svg" alt="" width="18" height="18">GitHub')}
-  ${external(profile.links.OpenReview,icon('review')+'OpenReview')}`
+  ${Object.entries(profile.links).map(([name,url])=>external(url,
+    (name==='GitHub'?'<img src="assets/icons/github.svg" alt="" width="18" height="18">':icon('review'))+name)).join('')}`
 $('#copy-email').onclick=()=>copyText(profile.email,'copied')
 timeline('news',updates)
 institutions('education',education)
@@ -225,11 +207,10 @@ search.placeholder='Search papers or authors'
 search.setAttribute('aria-label',search.placeholder)
 $('.filters').innerHTML=Object.entries(filters).map(([key,f])=>`<button data-filter="${key}">${f.name} <span>${papers.filter(f.match).length}</span></button>`).join('')
 $('#empty').innerHTML='<button>No papers found. Clear search and filters</button>'
-if(localEdition) {
-  const n = papers.reduce((sum,p)=>sum+p.records.length,0)
+if(edition) {
   $('#edition').hidden = false
-  $('#edition').innerHTML = `<span>Local preview · ${n} OpenReview records, including restricted submissions</span>
-    <a href="public/index.html#papers">See public edition${icon('arrow')}</a>`
+  $('#edition').innerHTML = `<span>${edition.notice}</span>
+    <a href="${edition.url}">See public edition${icon('arrow')}</a>`
 }
 $('#publications').innerHTML = papers.map(paperRow).join('')
 applyFilters()

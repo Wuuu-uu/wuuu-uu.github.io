@@ -1,16 +1,17 @@
 // 公开资料与个人经历在这里维护。
 const profile = {
-  name: 'Lin Wu', hanzi: '武霖', photo: 'assets/portrait.webp',
+  name: 'Lin Wu', photo: 'assets/portrait.webp',
   email: 'linwuai2026@gmail.com',
   links: {
-    GitHub: 'https://github.com/Wuuu-uu',
-    OpenReview: 'https://openreview.net/profile?id=~Lin_Wu11'
+    GitHub: 'https://github.com/Wuuu-uu'
   }
 }
 const urls = {
   sjtu: 'https://www.sjtu.edu.cn/', sai: 'https://sai.sjtu.edu.cn/',
   aail: 'https://www.aail.cn/', people: 'https://www.aail.cn/#people',
-  qian: 'https://qianc62.github.io/', news: 'https://qianc62.github.io/#news',
+  qian: 'https://qianc62.github.io/',
+  news: 'https://qianc62.github.io/#news',
+  iclr: 'https://iclr.cc/Conferences/2027',
   nankai: 'https://www.nankai.edu.cn/', ai: 'https://ai.nankai.edu.cn/',
   degree: 'https://ai.nankai.edu.cn/bkjy/znkxyjszy.htm',
   pku: 'https://wict.pku.edu.cn/', robot: 'https://robot.nankai.edu.cn/',
@@ -27,17 +28,15 @@ function citeSite(key,text) {
   return `<a href="${urls[key]}" target="_blank" rel="noopener noreferrer">${text}</a>`
 }
 const intro = [
-  `I’m a master’s student in the ${citeSite('sai','School of Artificial Intelligence')} at ${citeSite('sjtu','Shanghai Jiao Tong University')}, advised by ${citeSite('qian','Prof. Chen Qian')} in the ${citeSite('people','Agentic AI Lab (AAIL)')}. I hold a bachelor’s degree in ${citeSite('degree','Intelligent Science and Technology')} from ${citeSite('nankai','Nankai University')}.`,
-  'I study reinforcement learning for language model agents and multi-agent collaboration. My work explores how to evaluate actions from changes in the environment when no reference answer is available, and how to train agents to check and correct each other’s work.',
-  'In <a href="#coevoke">CoEvoke</a> (ICLR 2027), we collected trajectories of agents working together and used them to train agents to evaluate proposed solutions. I also helped develop <a href="#teachmaster">TeachMaster</a>, a system for generating educational videos, and <a href="#prism">PRISM</a>, a benchmark for programmatic spatial reasoning.'
+  `I am a master’s student in the ${citeSite('sai','School of Artificial Intelligence')} at ${citeSite('sjtu','Shanghai Jiao Tong University')}, advised by ${citeSite('qian','Prof. Chen Qian')} in the ${citeSite('people','Agentic AI Lab (AAIL)')}. I hold a bachelor’s degree in ${citeSite('degree','Intelligent Science and Technology')} from ${citeSite('nankai','Nankai University')}.`,
+  'I study reinforcement learning, multi-agent collaboration, and evaluation for large language model agents. How can agents get verifiable feedback when there is no reference answer or when apparent success hides a mistake? I explore how agents learn from changes in their environment and from one another’s corrections (<a href="#coevoke">CoEvoke</a>), and how to evaluate the animations their code generates (<a href="#prism">PRISM</a>).'
 ]
 
 const updates = [
   ['Dec 2026', `My first-author paper <a href="#coevoke">CoEvoke</a> was ${citeSite('news','accepted at ICLR 2027')}.`],
+  ['Dec 2026', `<a href="#prism">PRISM</a> was featured in the ${citeSite('prism','NeurIPS 2026 poster program')}.`],
   ['Nov 2026', `We released the ${citeSite('release','CoEvoke dataset')} with 11,815 examples of collaboration from 4,567 trajectories.`],
-  ['Fall 2026', 'I was a teaching assistant for undergraduate Natural Language Processing at SJTU. I reviewed project proposals and assessed final presentations.'],
-  ['Oct 2026', 'I prepared an interactive lab session on model distillation, comparing learning from a teacher’s examples with getting feedback on a student’s own attempts.'],
-  ['Sep 2026', `${citeSite('prism','PRISM')} was accepted as a poster in the NeurIPS 2026 Evaluations and Datasets Track.`],
+  ['Fall 2026', 'I was a teaching assistant for Natural Language Processing at SJTU.'],
   ['Jul 2026', `${citeSite('acl','TeachMaster')} appeared in the ACL Industry Track. ${citeSite('pilot','Four universities piloted the system')} in courses including operating systems and fluid mechanics.`]
 ]
 const experience = [

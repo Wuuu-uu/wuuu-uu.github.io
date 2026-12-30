@@ -30,23 +30,19 @@ function windowFor(frame, small=false) {
   return box
 }
 
-if(albums.length) {
-  $('#open-album').href='#photos'
-  $('#action').textContent='View photos'
-  for(const frame of albums[0].frames.slice(0,3)) $('.miniatures').append(windowFor(frame,true))
-} else {
-  $('#open-album').onclick=event=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return
-    event.preventDefault()
-    history.pushState({large:true},'','#portrait')
-    album=single
-    openFrame(0)
-  }
+for(const frame of albums[0].frames.slice(0,3)) $('.miniatures').append(windowFor(frame,true))
+$('.portrait').onclick=event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return
+  event.preventDefault()
+  history.pushState({large:true},'','#portrait')
+  album=single
+  openFrame(0)
 }
 for(const item of albums) {
   const link=document.createElement('a')
   link.href='#'+item.id
   link.textContent=item.title
+  if(item.event) link.setAttribute('aria-label',item.event+' · '+item.title)
   $('#series').append(link)
 }
 for(const date of $$('.events time')){
@@ -56,7 +52,7 @@ for(const date of $$('.events time')){
   link.className='event-photos'
   link.href='#'+series.id
   link.innerHTML='View photos'+icon('forward')
-  link.setAttribute('aria-label','View photos from '+series.title)
+  link.setAttribute('aria-label','View photos from '+series.event+' · '+series.title)
   date.parentElement.append(link)
 }
 
@@ -93,7 +89,14 @@ for(const link of $$('.scroll-cue,.up-cover')) link.onclick=event=>{
 function overview(series) {
   album=series
   for(const link of $('#series').children) link.hidden=link.hash==='#'+series.id
-  $('#series-title').textContent=album.title
+  const heading=$('#series-title')
+  heading.textContent=album.event || album.title
+  if(album.event){
+    const date=document.createElement('time')
+    date.dateTime=album.id
+    date.textContent=album.title
+    heading.append(date)
+  }
   frames.replaceChildren(...album.frames.map((frame,i)=>{
     const button=document.createElement('button')
     button.className='frame'
@@ -218,7 +221,7 @@ function finishClose(){
   viewer.close()
   stage.replaceChildren()
   closing=false
-  const target=(album===single ? $('#open-album') : frames.children[shot])
+  const target=(album===single ? $('.portrait') : frames.children[shot])
   target.focus({preventScroll:true})
 }
 function retreat(){
