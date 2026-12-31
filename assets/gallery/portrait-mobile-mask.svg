@@ -8,10 +8,19 @@
       <stop offset=".5" stop-color="white"/>
       <stop offset="1" stop-color="white" stop-opacity="0"/>
     </linearGradient>
+    <!-- Give the head-level trail more transparency, while retaining the lower trail. -->
+    <linearGradient id="head-fade" gradientUnits="userSpaceOnUse" x1="0" y1="210" x2="0" y2="605">
+      <stop offset="0" stop-color="white" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="white" stop-opacity=".50"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="trail-opacity" maskUnits="userSpaceOnUse" x="-80" y="150" width="550" height="900">
+      <rect x="-80" y="150" width="550" height="900" fill="url(#head-fade)"/>
+    </mask>
   </defs>
   <!-- Soft, generous coverage around the existing portrait silhouette. -->
   <path filter="url(#feather)" fill="white" stroke="white" stroke-width="90" stroke-linejoin="round"
     d="M219 286 Q352 180 446 304 L510 305 L527 391 L437 398 L453 465 L421 511 L527 576 L530 613 L722 793 L713 825 L583 746 L544 770 L503 742 L396 844 L386 916 L473 1086 L84 1086 L111 928 L76 880 L118 813 L114 723 Q57 506 152 526 L212 418 L267 420 Z"/>
   <!-- Keep the motion trail on the left, fading it toward the portrait. -->
-  <rect x="-20" y="210" width="430" height="747" fill="url(#trail)" filter="url(#feather)"/>
+  <rect x="-20" y="210" width="430" height="747" fill="url(#trail)" filter="url(#feather)" mask="url(#trail-opacity)"/>
 </svg>

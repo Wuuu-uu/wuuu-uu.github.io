@@ -151,7 +151,7 @@ body:has(#viewer[open]) { overflow:hidden }
   .portrait-image { mix-blend-mode:screen }
   .portrait-cutout {
     /* 使用独立的柔边轮廓作为滤色合成失败时的兜底，左侧保留原有拖影。 */
-    mask-image:url(assets/gallery/portrait-mobile-mask.svg);
+    mask-image:url(assets/gallery/portrait-mobile-mask.svg?v=head-2);
     mask-mode:alpha;
     mask-size:100% 100%;
     mask-repeat:no-repeat;
@@ -271,6 +271,28 @@ body:has(#viewer[open]) { overflow:hidden }
 }
 @media(max-height:590px) and (orientation:portrait) {
   .scroll-cue { bottom:1px; font-size:12px }
+}
+
+/* 手机工具栏是半透明的：首屏内容仍按小视口排版，底沿补足大视口。
+   底边框不参与绝对定位的 padding box，人物、标题和滚动提示保持原位。 */
+@supports (height:100lvh) {
+  @media(max-width:940px) and (orientation:portrait) {
+    .field {
+      --cover-core:max(465px,100svh);
+      --cover-tail:max(0px,calc(100lvh - 100svh),env(safe-area-inset-bottom,0px));
+    }
+    /* 部分 iOS 版本会让悬浮工具栏下方继续显示页面，但不准确反映视口差值。 */
+    @media(hover:none) and (pointer:coarse) and (display-mode:browser) {
+      .field { --cover-tail:max(80px,calc(100lvh - 100svh),env(safe-area-inset-bottom,0px)) }
+    }
+    #cover {
+      height:calc(var(--cover-core) + var(--cover-tail));
+      border-bottom:var(--cover-tail) solid var(--terrain-join);
+    }
+    body[data-scene="cover"] #contours {
+      height:max(100%,100lvh,calc(var(--cover-core) + var(--cover-tail)));
+    }
+  }
 }
 
 /* 过渡期间让上一页从粒子间透出，最后显示实际可交互的版面。 */
