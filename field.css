@@ -29,7 +29,6 @@ main { isolation:isolate }
   content:""; position:absolute; inset:0; z-index:-3;
   background:
     radial-gradient(ellipse 33% 48% at 71% 49%, #000 0%, #000e 48%, #0007 78%, transparent),
-    radial-gradient(ellipse 23% 10% at 93% 90%, #000d 40%, #000a 65%, transparent),
     radial-gradient(ellipse 19% 15% at 3% 5%,#000e,transparent),
     radial-gradient(ellipse 11% 15% at 95% 3%,#000c,transparent);
 }
@@ -60,6 +59,7 @@ main { isolation:isolate }
   mask-composite:intersect;
 }
 .portrait::before { content:""; background:url(assets/gallery/terrain-mask.svg) center/100% 100% }
+.portrait-image,.portrait-cutout { position:absolute; inset:0 }
 .portrait img { mix-blend-mode:screen }
 .portrait:focus-visible { outline:none }
 .portrait:focus-visible::after { content:""; position:absolute; inset:28% 18%; outline:2px solid currentColor; border-radius:4px }
@@ -147,7 +147,16 @@ body:has(#viewer[open]) { overflow:hidden }
 @media(max-aspect-ratio:1/1) {
   .field { --terrain-join:#0007 }
   .portrait { --size:min(107vw,60svh); left:calc(48% - var(--size)*.5); top:calc(15% - var(--size)*.337) }
-  .portrait img { mask-image:var(--fade),linear-gradient(black 65%,transparent 88%) }
+  /* 在独立的合成层上进行滤色，让移动 Safari 先处理人像遮罩，再与等高线混合。 */
+  .portrait-image { mix-blend-mode:screen }
+  .portrait-cutout {
+    /* 使用独立的柔边轮廓作为滤色合成失败时的兜底，左侧保留原有拖影。 */
+    mask-image:url(assets/gallery/portrait-mobile-mask.svg);
+    mask-mode:alpha;
+    mask-size:100% 100%;
+    mask-repeat:no-repeat;
+  }
+  .portrait img { mix-blend-mode:normal; mask-image:var(--fade),linear-gradient(black 65%,transparent 88%) }
   .portrait::before { mask-image:var(--fade),linear-gradient(black 78%, transparent 93%) }
   /* 标题背后的暗区在封面内淡出，两侧的等高线在交界处保持同样的亮度。 */
   #cover::before {
@@ -197,6 +206,15 @@ body:has(#viewer[open]) { overflow:hidden }
   font-size:clamp(13px,1vw,17px); font-weight:460;
 }
 .scroll-cue,.up-cover { position:absolute; bottom:max(2vh,env(safe-area-inset-bottom)); right:var(--gutter); color:#d4d4d2 }
+@media(orientation:landscape) {
+  /* 暗色渐变跟随滚动提示本身，不再用封面的固定百分比定位。 */
+  .scroll-cue { isolation:isolate; z-index:1 }
+  .scroll-cue::before {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    inset:-1.5em -2.4em;
+    background:radial-gradient(ellipse at center, #000d 12%, #000a 46%, #0003 72%, transparent 100%);
+  }
+}
 .scroll-cue .icon { width:1.35em; height:1.35em; transition:transform .3s }
 .scroll-cue:hover .icon { transform:translateY(3px) }
 #activities {
