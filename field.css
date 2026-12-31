@@ -137,10 +137,16 @@ body:has(#viewer[open]) { overflow:hidden }
   .title-block { left:56%; top:46% }
 }
 @media(max-aspect-ratio:1/1) {
+  .field { --terrain-join:#0007 }
   .portrait { --size:min(107vw,60svh); left:calc(48% - var(--size)*.5); top:calc(15% - var(--size)*.337) }
   .portrait img { mask-image:var(--fade),linear-gradient(black 65%,transparent 88%) }
   .portrait::before { mask-image:var(--fade),linear-gradient(black 78%, transparent 93%) }
-  #cover::before { background:radial-gradient(ellipse 65% 28% at 50% 80%,#000 30%,#000b 75%,transparent),linear-gradient(#0008,transparent 20%,transparent 80%,#000b) }
+  /* 标题背后的暗区在封面内淡出，两侧的等高线在交界处保持同样的亮度。 */
+  #cover::before {
+    background:
+      radial-gradient(ellipse 65% 24% at 50% 76%, #000 34%, #000b 68%, #0002 92%, transparent),
+      linear-gradient(#0008,transparent 20%,transparent 80%,var(--terrain-join) 96%);
+  }
   .title-block { top:auto; bottom:10%; left:0; width:100%; align-items:center; transform:none }
   h1 { display:flex; gap:.17em; font-size:min(14.6vw,10.5vh); line-height:.88; margin:0 }
   h1 span+span { margin-left:0 }
@@ -190,7 +196,7 @@ body:has(#viewer[open]) { overflow:hidden }
   min-height:100vh; min-height:100svh;
   display:grid; place-items:center;
   padding:clamp(55px,8vh,126px) var(--gutter) max(90px,12vh);
-  background:linear-gradient(180deg,transparent,#000b 13%,#000d 49%,#000a);
+  background:linear-gradient(180deg,var(--terrain-join,transparent),#000b 13%,#000d 49%,#000a);
 }
 .history { width:min(100%,1540px); padding-inline:2vw }
 .association,.events article { display:flex; align-items:center }
@@ -227,6 +233,9 @@ body:has(#viewer[open]) { overflow:hidden }
   .events article+article img { width:100% }
   .events h3 { font-size:clamp(27px,7vw,39px) }
   .events time { font-size:14px; margin-bottom:.65em }
+}
+@media(max-width:650px) and (orientation:portrait) {
+  #activities { align-items:start; padding-top:clamp(32px,5svh,54px) }
 }
 @media(max-height:520px) and (orientation:landscape) {
   .scroll-cue { bottom:0 }

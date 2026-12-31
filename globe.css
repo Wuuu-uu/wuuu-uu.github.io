@@ -1,6 +1,18 @@
+#atlas-heading { display:flex; align-items:baseline; gap:20px }
+#atlas-heading button {
+  min-height:44px; letter-spacing:inherit; font-weight:500;
+  line-height:1.15; text-align:left; color:var(--ink)
+}
+#atlas-heading button[aria-pressed=false] { color:#64768b; font-size:.74em }
+#atlas-heading button+button { position:relative; padding-left:21px }
+#atlas-heading button+button::before {
+  content:""; position:absolute; left:0; height:21px; top:calc(50% - 13px);
+  width:1px; background:#c6d2e0; transform:skewX(-16deg)
+}
+#atlas-heading button:hover { color:var(--blue) }
 #globe {
   display:grid; grid-template-columns:43% 1fr; gap:6%; align-items:center;
-  margin-top:24px; color:var(--ink);
+  margin-top:14px; color:var(--ink);
 }
 .atlas-stage { min-width:0; margin:0 auto; width:min(100%,416px); text-align:center }
 .atlas-map { position:relative; isolation:isolate }
@@ -13,27 +25,39 @@
 .map-labels button {
   position:absolute; left:0; top:0; white-space:nowrap;
   display:flex; align-items:center; justify-content:center;
-  height:40px; font:600 13px/1 var(--sans); color:#144275;
-  padding:0 8px;
+  height:44px; font:600 13px/1 var(--sans); color:#16385b;
+  padding:0 6px; justify-content:center;
 }
-.map-labels button::before {
-  position:absolute; inset:9px 0; content:""; background:#ffffffef;
-  z-index:-1; border-radius:4px; box-shadow:0 1px 4px #2e56861f;
+.map-labels span {
+  paint-order:stroke fill; -webkit-text-stroke:3px #f2f8ffed;
+  text-shadow:0 0 4px white;
 }
-#globe .map-labels [aria-pressed=true] { color:white }
-.map-labels [aria-pressed=true]::before { background:#164fae }
-.map-labels .conference[aria-pressed=true]::before { background:#964504 }
+#globe .map-labels [aria-pressed=true] { color:#073d90; font-weight:800 }
+#globe .map-labels .conference[aria-pressed=true] { color:#853708 }
 .atlas-reset { display:inline-flex; gap:6px; align-items:center; color:var(--faint); font-size:14px; min-height:40px }
-.atlas-info { min-width:0 }
-.city-group p { display:flex; gap:9px; align-items:center; font-weight:600 }
-.city-group p::before { content:""; width:9px; height:9px; background:var(--blue); border-radius:50% }
+.atlas-info,.visitor-info { min-width:0 }
+.city-index { position:relative }
+.city-group p { display:flex; gap:9px; align-items:center; font-size:15px; font-weight:590; color:#415975 }
+.city-group p::before { content:""; width:7px; height:7px; background:var(--blue); border-radius:50% }
 .conferences p::before { border-radius:0; transform:rotate(45deg); background:#ad5519 }
-.city-group+ .city-group { margin-top:10px }
-.city-group div { display:flex; align-items:center; gap:0 clamp(14px,2vw,29px); flex-wrap:wrap }
-.city-group button { min-height:44px; color:#536780; font-size:16px; font-weight:500 }
-.city-group [aria-pressed=true] { color:var(--blue); text-decoration:underline; text-underline-offset:6px; font-weight:650 }
-.conferences [aria-pressed=true] { color:#914608 }
-.atlas-place { border-top:1px solid var(--line); margin-top:14px; padding-top:24px; min-height:222px }
+.city-group p::after { content:""; flex:1; height:1px; margin-left:6px; background:var(--line) }
+.city-group+ .city-group { margin-top:16px }
+.city-group div { display:grid; grid-template-columns:1fr 1fr; column-gap:14px; margin-top:6px }
+.city-group button {
+  display:flex; align-items:center; min-height:55px; gap:13px; text-align:left;
+  font:460 21px/1.2 var(--serif); letter-spacing:-.017em; color:#41566e;
+  transition:color .2s
+}
+.city-group svg { flex:none; width:50px; height:40px; color:#587495; transition:color .22s }
+.city-group span { padding-top:4px; white-space:nowrap }
+.city-group [aria-pressed=true] { color:#102f5e; font-weight:620 }
+.city-group [aria-pressed=true] svg,.city-group button:hover svg { color:#144eaa }
+.conferences [aria-pressed=true] svg,.conferences button:hover svg { color:#9b4918 }
+.city-indicator {
+  position:absolute; top:0; left:0; height:1.5px; pointer-events:none;
+  transition:transform .36s cubic-bezier(.2,.7,.2,1), width .36s,background .3s
+}
+.atlas-place { border-top:1px solid var(--line); margin-top:17px; padding-top:18px; min-height:181px }
 .atlas-place h3 { font:500 33px/1 var(--serif); letter-spacing:-.025em; margin-bottom:14px }
 .atlas-record { display:grid; grid-template-columns:46px 1fr auto; align-items:center; gap:14px; min-height:59px }
 .atlas-record>img,.atlas-insignia img { width:100%; height:42px; object-fit:contain }
@@ -49,26 +73,58 @@
 .atlas-paper img { width:100%; height:106px; object-fit:contain }
 .conference-detail .venue-link { display:inline-flex; align-items:center; gap:6px; color:#914608; font-size:14px; margin-bottom:8px }
 .conference-detail a:last-child { display:block }
+.visitor-info { font-variant-numeric:tabular-nums }
+.visitor-total,.visitor-heading,.visitor-pick,.visitor-ranking button,.visitor-unknown {
+  display:flex; align-items:center; justify-content:space-between; gap:16px
+}
+.visitor-total { font:500 30px/1.08 var(--serif); letter-spacing:-.025em }
+.visitor-total strong { font:530 52px/1 var(--serif); color:#123f81 }
+.visitor-status,.visitor-note { font-size:15px; line-height:1.45; color:#536780 }
+.visitor-status { margin:8px 0 26px }
+.visitor-heading { font-size:14px; font-weight:590; padding-bottom:7px; color:#536780 }
+.visitor-pick { border-block:1px solid var(--line) }
+.visitor-pick select {
+  min-width:0; flex:1; height:50px; background:transparent; font:inherit;
+  color:var(--blue); padding:0; border:0; border-radius:0; cursor:pointer
+}
+.visitor-pick output { min-width:3ch; text-align:right; color:var(--blue); font-weight:650 }
+.visitor-ranking { max-height:176px; overflow:auto; position:relative; overscroll-behavior:contain }
+.visitor-ranking button { min-height:44px; width:100%; text-align:left; padding:0 3px }
+#globe .visitor-ranking button:focus-visible { outline-offset:-2px }
+.visitor-ranking [aria-pressed=true] { font-weight:680; color:var(--blue) }
+.visitor-unknown { min-height:50px; color:#4b627c }
+.visitor-ranking:not(:empty)+.visitor-unknown { border-top:1px solid var(--line) }
+.visitor-note { margin-top:16px; max-width:46ch; font-size:14px }
 @media(max-width:980px) {
   #globe { grid-template-columns:41% 1fr; gap:4% }
   .map-labels button { font-size:12px; padding:0 6px }
   .atlas-record { grid-template-columns:40px 1fr auto; font-size:15px; gap:10px }
-  .city-group button { font-size:15px }
+  .city-group button { font-size:19px; gap:9px }
+  .city-group svg { width:44px }
 }
 @media(max-width:810px) {
-  #globe { grid-template-columns:100%; gap:12px; margin-top:14px }
-  .atlas-stage { width:min(90%,318px) }
-  .atlas-info { margin:auto; width:min(100%,484px) }
-  .atlas-place { min-height:250px; margin-top:9px; padding-top:20px }
-  .city-group div { gap:0 clamp(13px,4vw,23px) }
-  .city-group + .city-group { margin-top:5px }
-  .atlas-record { grid-template-columns:40px 1fr; gap:1px 12px; margin-block:10px }
+  #globe { grid-template-columns:100%; gap:5px; margin-top:7px }
+  .atlas-stage { width:min(80%,310px) }
+  .atlas-info,.visitor-info { margin:auto; width:min(100%,484px); min-height:389px }
+  .atlas-place { min-height:170px; margin-top:10px; padding-top:14px }
+  .atlas-place h3 { font-size:30px; margin-bottom:10px }
+  .city-group div { column-gap:8px; margin-top:4px }
+  .city-group svg { width:39px; height:34px }
+  .city-group button { min-height:48px; gap:8px; font-size:18px }
+  .city-group + .city-group { margin-top:10px }
+  .visitor-total { font-size:25px }
+  .visitor-total strong { font-size:42px }
+  .visitor-status { margin-bottom:20px }
+  .visitor-info { padding-top:6px }
+  .atlas-record { grid-template-columns:40px 1fr; gap:1px 12px; margin-block:4px; min-height:53px }
   .atlas-record>img,.atlas-insignia { grid-row:1/3 }
   .atlas-record span { grid-column:2; font-size:13px }
   .conference-detail { font-size:15px; gap:12px }
 }
 @media(max-width:375px) {
-  .city-group div { gap:0 11px }
-  .city-group button { font-size:14px }
+  .city-group button { font-size:16px; gap:6px }
+  .city-group svg { width:34px }
   .map-labels button { font-size:11px }
+  #atlas-heading { gap:15px }
+  #atlas-heading button+button { padding-left:16px }
 }

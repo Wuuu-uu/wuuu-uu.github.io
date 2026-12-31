@@ -29,7 +29,7 @@ function citeSite(key,text) {
 }
 const intro = [
   `I am a master’s student in the ${citeSite('sai','School of Artificial Intelligence')} at ${citeSite('sjtu','Shanghai Jiao Tong University')}, advised by ${citeSite('qian','Prof. Chen Qian')} in the ${citeSite('people','Agentic AI Lab (AAIL)')}. I hold a bachelor’s degree in ${citeSite('degree','Intelligent Science and Technology')} from ${citeSite('nankai','Nankai University')}.`,
-  'I study reinforcement learning, multi-agent collaboration, and evaluation for large language model agents. How can agents get verifiable feedback when there is no reference answer or when apparent success hides a mistake? I explore how agents learn from changes in their environment and from one another’s corrections (<a href="#coevoke">CoEvoke</a>), and how to evaluate the animations their code generates (<a href="#prism">PRISM</a>).'
+  'My research focuses on reinforcement learning, multi-agent collaboration, and the evaluation of large language model agents. I study how agents learn from environmental feedback in long-horizon tasks and how they verify and refine one another’s work (<a href="#coevoke">CoEvoke</a>). My work on code-based video generation includes a multi-agent framework for creating educational videos (<a href="#teachmaster">TeachMaster</a>) and a benchmark for spatial and temporal reasoning (<a href="#prism">PRISM</a>).'
 ]
 
 const updates = [
