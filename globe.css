@@ -75,7 +75,7 @@
 .conference-detail .venue-link { display:inline-flex; align-items:center; gap:6px; color:#914608; font-size:14px; margin-bottom:8px }
 .conference-detail a:last-child { display:block }
 .visitor-info { font-variant-numeric:tabular-nums }
-.visitor-total,.visitor-heading,.visitor-pick,.visitor-ranking button,.visitor-unknown {
+.visitor-total,.visitor-heading,.visitor-ranking button,.visitor-unknown {
   display:flex; align-items:center; justify-content:space-between; gap:16px
 }
 .visitor-total { font:500 30px/1.08 var(--serif); letter-spacing:-.025em }
@@ -85,19 +85,21 @@
 .visitor-retry { flex:none; min-height:44px; padding:0 6px; color:var(--blue); font-weight:600 }
 .visitor-retry:hover { text-decoration:underline; text-underline-offset:4px }
 .visitor-heading { font-size:14px; font-weight:590; padding-bottom:7px; color:#536780 }
-.visitor-pick { border-block:1px solid var(--line) }
-.visitor-pick select {
-  min-width:0; flex:1; height:50px; background:transparent; font:inherit;
-  color:var(--blue); padding:0; border:0; border-radius:0; cursor:pointer
+.visitor-ranking { max-height:264px; overflow:auto; position:relative; overscroll-behavior:contain; border-top:1px solid var(--line) }
+.visitor-ranking button {
+  position:relative; min-height:44px; width:100%; text-align:left;
+  border-bottom:1px solid var(--line); padding:0 2px 0 15px;
 }
-.visitor-pick output { min-width:3ch; text-align:right; color:var(--blue); font-weight:650 }
-.visitor-ranking { max-height:176px; overflow:auto; position:relative; overscroll-behavior:contain }
-.visitor-ranking button { min-height:44px; width:100%; text-align:left; padding:0 3px }
+.visitor-ranking button:hover { color:var(--blue) }
 #globe .visitor-ranking button:focus-visible { outline-offset:-2px }
 .visitor-ranking [aria-pressed=true] { font-weight:680; color:var(--blue) }
-.visitor-unknown { min-height:50px; color:#4b627c }
-.visitor-ranking:not(:empty)+.visitor-unknown { border-top:1px solid var(--line) }
-.visitor-note { margin-top:16px; max-width:46ch; font-size:14px }
+.visitor-ranking [aria-pressed=true]::before {
+  content:""; position:absolute; left:1px; width:6px; height:6px; border-radius:50%;
+  background:#c18125; box-shadow:0 0 5px #d3994d55;
+}
+.visitor-unknown { min-height:44px; padding:0 2px 0 15px; color:#536780 }
+.visitor-note { margin-top:12px; max-width:47ch; font-size:14px }
+
 @media(max-width:980px) {
   #globe { grid-template-columns:41% 1fr; gap:4% }
   .map-labels button { font-size:12px; padding:0 6px }
@@ -116,6 +118,7 @@
   .city-group button { min-height:48px; gap:8px; font-size:18px }
   .city-group + .city-group { margin-top:10px }
   .visitor-total { font-size:25px }
+  .visitor-ranking { max-height:220px }
   .visitor-total strong { font-size:42px }
   .visitor-feedback { margin-bottom:20px }
   .visitor-info { padding-top:6px }

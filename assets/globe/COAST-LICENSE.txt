@@ -1,5 +1,29 @@
-Map data from Natural Earth (public domain)
+Physical land and coastlines
+
+Natural Earth, 1:10m Land v5.1.1 and Minor Islands v4.1.0.
+Public domain. Physical shorelines were simplified and rejoined across
+the antimeridian for a rotating globe.
+https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/
+https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-minor-islands/
 https://www.naturalearthdata.com/about/terms-of-use/
+
+USGS Global Islands (2014 satellite imagery) and Sayre, R. (2023),
+Global Ecological Classification of Coastal Segment Units, USGS.
+Public domain. Selected physical shorelines in the Pearl River estuary,
+Taiwan and surrounding islands were simplified for small-scale display.
+https://www.usgs.gov/publications/global-islands
+https://www.arcgis.com/home/item.html?id=6225f763b397489887ea3c9b99d1d283
+https://doi.org/10.5066/P9HWHSPU
+https://www.arcgis.com/home/item.html?id=6c73c862ded240cd9b70f44fbbf535b5
+
+Display points
+
+Natural Earth 1:10m Map Units v5.1.1 (label coordinates only) and
+Populated Places Simple v5.1.2, public domain. Representative points
+are approximate and indicate aggregated activity, not visitor locations.
+https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
+
+Software licenses
 
 d3-geo 3.1.2
 

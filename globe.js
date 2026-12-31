@@ -1,5 +1,5 @@
 (() => {
-  const {regions,geoOrthographic,geoPath,geoGraticule10,geoCentroid,geoContains}=LinAtlas
+  const {land,points:regionPoints,geoOrthographic,geoPath}=LinCoast
   // 只有正式主页使用线上计数地址，本地演示由预览服务单独配置。
   const visitsEndpoint='https://linwu-visits.pages.dev/visits'
   const cities=[
@@ -69,26 +69,21 @@
       <p class="visitor-status" role="status"></p>
       <button type="button" class="visitor-retry" hidden>Retry</button>
     </div>
-    <div class="visitor-heading"><label for="visitor-region">Country or region</label><span>Views</span></div>
-    <div class="visitor-pick">
-      <select id="visitor-region"></select><output for="visitor-region">—</output>
-    </div>
+    <div class="visitor-heading"><span>Country or region</span><span>Views</span></div>
     <div class="visitor-ranking" role="group" aria-label="Views by region"></div>
     <div class="visitor-unknown">Unknown region<strong>—</strong></div>
-    <p class="visitor-note">Each homepage load counts as a page view. Repeat views are included.</p>
+    <p class="visitor-note">Each light represents a regional total at a reference point. Repeat views are included.</p>
   </div>`
   const earth=$('.atlas-earth')
   const context=earth.getContext('2d')
   const projection=geoOrthographic().precision(.5)
   const path=geoPath(projection,context)
-  const grid=geoGraticule10()
-  const land={type:'FeatureCollection',features:regions}
   const rad=Math.PI/180
   const pins=[...$$('.map-labels button')]
   let selected=cities[0]
   let [lon,lat]=selected.loc
-  let radius,center,ocean,landColor,shade,drag,flight
-  let visiting=false
+  let radius,center,day,night,shade,drag,flight
+  let visiting=false, dragged=false, nightMix=0
 
   function indicate(){
     const active=$('.city-index [aria-pressed="true"] span')
@@ -130,57 +125,54 @@
   const unit=v=>Math.max(-1,Math.min(1,v))
 
   const reportingRegion=code=>['HK','MO','TW'].includes(code)?'CN':code
-  const areas=new Map(regions.filter(f=>f.id!=='-99' && reportingRegion(f.id)===f.id).map(f=>[f.id,f]))
-  // 缓存的旧底图可能分开存放这些轮廓。合并选区并保留海岸线。
-  const china=regions.filter(f=>reportingRegion(f.id)==='CN')
-  if(china.length>1)areas.set('CN',{type:'FeatureCollection',features:china})
-  const smallParts=china.filter(f=>f.id==='HK'||f.id==='MO').map(f=>geoCentroid(f))
-  const picker=$('#visitor-region')
   const ranking=$('.visitor-ranking')
   const retry=$('.visitor-retry')
   const names=new Intl.DisplayNames('en',{type:'region'})
   const regionName=code=>code==='CN'?'China':names.of(code)
   const number=new Intl.NumberFormat('en')
   const summary=root.dataset.visits
-  let counts, ranked=[], region=''
+  let ranked=[], region=''
+  const lights=new Map()
 
-  function regionPoint(code){
-    return geoCentroid(areas.get(code))
+  // 初次打开时从当前半球里选最近的光点，避免切换视图时突然翻到背面。
+  function nearestRegion(){
+    const camera=cartesian([lon,lat])
+    let best='', distance=-Infinity
+    for(const mark of ranked){
+      const proximity=dot(camera,mark.xyz)
+      if(proximity>distance){distance=proximity;best=mark.code}
+    }
+    return best
   }
 
   function selectRegion(code,move=true){
     region=code
-    picker.value=code
-    $('.visitor-pick output').textContent=code && counts ? number.format(counts[code] || 0) : '—'
     for(const row of ranking.children){
       const active=row.dataset.region===region
       row.setAttribute('aria-pressed',active)
       if(active)ranking.scrollTop=row.offsetTop-(ranking.clientHeight-row.offsetHeight)/2
     }
-    if(!visiting || !center)return
-    if(move && code)rotateTo(regionPoint(code))
-    else draw()
+    if(!visiting)return
+    if(move && code)rotateTo(regionPoints[code])
   }
 
   function showCounts(data,notice){
-    counts=data && {}
+    const counts=new Map()
+    let total=0, unknown=0
     for(const [id,n] of Object.entries(data || {})){
       const code=reportingRegion(id)
-      counts[code]=(counts[code] || 0)+n
-    }
-    let total=0, unknown=0
-    ranked=[]
-    for(const [code,n] of Object.entries(counts || {})){
       total+=n
-      if(areas.has(code)) ranked.push({code,n,loc:regionPoint(code)})
-      else unknown+=n
+      if(!regionPoints[code])unknown+=n
+      else if(n>0)counts.set(code,(counts.get(code) || 0)+n)
     }
-    ranked.sort((a,b)=>b.n-a.n || a.code.localeCompare(b.code))
+    ranked=Array.from(counts,([code,n])=>{
+      const loc=regionPoints[code]
+      return {code,n,loc,xyz:cartesian(loc)}
+    }).sort((a,b)=>b.n-a.n || a.code.localeCompare(b.code))
     $('.visitor-total strong').textContent=data?number.format(total):'—'
     $('.visitor-unknown strong').textContent=data?number.format(unknown):'—'
     $('.visitor-status').textContent=notice || (local?'Local preview. ':'')+
-      (!total?'No page views recorded yet.':!ranked.length?'No geographic data is available.':'Select a marker or a region to explore.')
-    $('.visitor-note').textContent=data?'Counts include repeat views. Only country or region totals are stored.':'Select a country or region on the globe or from the list.'
+      (!total?'No page views recorded yet.':!ranked.length?'No geographic data is available.':'Select a light or a region to explore.')
     ranking.replaceChildren(...ranked.map(({code,n})=>{
       const button=document.createElement('button')
       button.type='button'
@@ -192,8 +184,20 @@
       button.onclick=()=>selectRegion(code)
       return button
     }))
-    selectRegion(region || ranked[0]?.code || '')
+    selectRegion(counts.has(region)?region:visiting?nearestRegion():'')
   }
+
+  ranking.onkeydown=e=>{
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return
+    e.preventDefault()
+    const step=e.key==='ArrowDown'?1:-1
+    const target=e.key==='Home'?0:e.key==='End'?ranked.length-1:
+      (ranked.findIndex(m=>m.code===e.target.dataset.region)+step+ranked.length)%ranked.length
+    const button=ranking.children[target]
+    button.focus({preventScroll:true})
+    selectRegion(button.dataset.region)
+  }
+
 
   async function requestCounts(method){
     const controller=new AbortController()
@@ -246,66 +250,56 @@
     showCounts(data)
   }
 
-  function drawRegions(camera){
+  function drawLights(camera){
     const c=context
-    for(const {code,n} of ranked){
-      c.beginPath()
-      path(areas.get(code))
-      c.fillStyle='rgba(23,72,160,'+(.25+.6*Math.sqrt(n/ranked[0].n))+')'
-      c.fill()
-    }
-    if(region){
-      c.beginPath()
-      path(areas.get(region))
-      c.fillStyle='#1e5fab30'
-      c.strokeStyle='#124b91'
-      c.lineWidth=1.25
-      c.fill()
-      c.stroke()
-    }
-    for(const {code,loc,n} of ranked){
-      if(dot(camera,cartesian(loc))<.05)continue
+    lights.clear()
+    c.save()
+    c.beginPath()
+    c.arc(center,center,radius,0,2*Math.PI)
+    c.clip()
+    for(const {code,loc,xyz,n} of ranked){
+      const depth=dot(camera,xyz)
+      if(depth<=0)continue
       const [x,y]=projection(loc)
+      const weight=Math.sqrt(n/ranked[0].n)
+      const active=code===region
+      const core=2.1+weight*1.45
+      const glow=10+weight*9
+      const halo=c.createRadialGradient(x,y,0,x,y,glow)
+      halo.addColorStop(0,'#fff5c8')
+      halo.addColorStop(.22,'#ffd073cb')
+      halo.addColorStop(.56,'#ffb34b50')
+      halo.addColorStop(1,'#ffbd4b00')
+      c.globalAlpha=Math.min(1,depth*10)*(.48+.52*weight)
+      c.fillStyle=halo
+      c.fillRect(x-glow,y-glow,glow*2,glow*2)
+      c.globalAlpha=Math.min(1,depth*10)
       c.beginPath()
-      c.arc(x,y,3+4*Math.sqrt(n/ranked[0].n),0,2*Math.PI)
-      c.fillStyle=code===region?'#092e63':'#1554ab'
+      c.arc(x,y,core,0,2*Math.PI)
+      c.fillStyle=active?'#fffbe5':'#ffe6a3'
       c.fill()
-      c.lineWidth=1.6
-      c.strokeStyle='white'
-      c.stroke()
-    }
-    if(region){
-      const loc=regionPoint(region)
-      if(dot(camera,cartesian(loc))>0){
-        const [x,y]=projection(loc)
+      if(active){
         c.beginPath()
-        c.arc(x,y,10,0,2*Math.PI)
-        c.strokeStyle='#0f3c74'
-        c.lineWidth=1.25
+        c.arc(x,y,core+5,0,2*Math.PI)
+        c.strokeStyle='#fff4c9'
+        c.lineWidth=1.1
         c.stroke()
       }
+      lights.set(code,[x,y])
     }
+    c.restore()
   }
 
   function pickRegion(x,y){
     if(Math.hypot(x-center,y-center)>radius)return
-    const camera=cartesian([lon,lat])
-    let nearest, distance=13
-    for(const mark of ranked){
-      if(dot(camera,cartesian(mark.loc))<.05)continue
-      const [mx,my]=projection(mark.loc)
+    let nearest, distance=18
+    for(const [code,[mx,my]] of lights){
       const d=Math.hypot(x-mx,y-my)
-      if(d<distance){nearest=mark.code;distance=d}
+      if(d<distance){nearest=code;distance=d}
     }
-    const point=projection.invert([x,y])
-    const code=reportingRegion(nearest || regions.find(f=>geoContains(f,point))?.id)
-    if(areas.has(code))selectRegion(code)
-    // 旧底图的微小区域在手机上可能不足一个像素，允许触点取整误差。
-    else if(smallParts.some(loc=>{
-      const [cx,cy]=projection(loc)
-      return dot(camera,cartesian(loc))>0 && Math.hypot(cx-x,cy-y)<=1
-    }))selectRegion('CN')
+    if(nearest)selectRegion(nearest)
   }
+
 
   function switchView(next){
     if(visiting===next)return
@@ -314,20 +308,27 @@
     $('.atlas-info').hidden=next
     $('.map-labels').hidden=next
     $('.visitor-info').hidden=!next
-    earth.setAttribute('aria-label',next?'Visitor map. Drag or use arrow keys to rotate, Enter to select the center, Home to recenter.':'Rotatable globe. Drag to rotate, use arrow keys to turn, or press Home to recenter.')
+    earth.setAttribute('aria-label',next?'Regional page views. Drag or use the arrow keys to rotate. Press Enter to select a light at the center or Home to recenter.':'Rotatable globe. Drag to rotate, use arrow keys to turn, or press Home to recenter.')
     $('.atlas-reset').setAttribute('aria-label',next?'Recenter the visitor map':'Recenter the globe on the selected city')
-    if(next){
-      if(!picker.options.length){
-        const all=Array.from(areas.keys(),code=>new Option(regionName(code),code))
-        picker.replaceChildren(new Option('Explore regions',''),...all.sort((a,b)=>a.text.localeCompare(b.text,'en')))
-      }
-      selectRegion(region,false)
-    }else indicate()
+    if(next)selectRegion(region || nearestRegion(),false)
+    else indicate()
     recenter()
   }
-  picker.onchange=()=>selectRegion(picker.value)
 
   const markers=new Map()
+  function paintSurface(key){
+    const c=context
+    if(nightMix<1){
+      c.fillStyle=day[key]
+      c.fill()
+    }
+    if(nightMix>0){
+      c.globalAlpha=nightMix
+      c.fillStyle=night[key]
+      c.fill()
+      c.globalAlpha=1
+    }
+  }
   function draw(){
     if(!center)return
     const c=context, size=center*2
@@ -335,29 +336,23 @@
     c.clearRect(0,0,size,size)
     c.beginPath()
     c.arc(center,center,radius,0,Math.PI*2)
-    c.fillStyle=ocean
-    c.fill()
-    c.beginPath()
-    path(grid)
-    c.strokeStyle='#87afd95c'
-    c.lineWidth=.7
-    c.stroke()
+    paintSurface('ocean')
     c.beginPath()
     path(land)
-    c.fillStyle=landColor
-    c.fill()
-    c.lineWidth=.65
-    c.strokeStyle='#f9fcffde'
+    paintSurface('land')
+    c.lineWidth=.7
+    c.strokeStyle=nightMix>.5?night.coast:day.coast
     c.stroke()
     c.beginPath()
     c.arc(center,center,radius,0,Math.PI*2)
     c.fillStyle=shade
     c.fill()
-    c.strokeStyle='#628dc358'
+    c.strokeStyle=nightMix>.5?'#102f5860':'#628dc350'
     c.lineWidth=1
     c.stroke()
     const camera=cartesian([lon,lat])
-    if(visiting)return drawRegions(camera)
+    if(visiting)return drawLights(camera)
+
     const labels=[]
     markers.clear()
     const points=cities.map(city=>projection(city.loc))
@@ -427,17 +422,20 @@
     const a=cartesian([lon,lat]),b=cartesian(loc)
     const angle=Math.acos(unit(dot(a,b)))
     const start=performance.now()
-    const duration=motion.matches||angle<.0001||Math.PI-angle<.0001?0:360+angle*230
+    const from=nightMix,to=Number(visiting)
+    const turn=angle>=.0001 && Math.PI-angle>=.0001
+    const duration=motion.matches?0:turn?360+angle*230:from===to?0:360
     function move(now){
       const u=duration?Math.min(1,Math.max(0,(now-start)/duration)):1
-      if(u===1) [lon,lat]=loc
+      const t=u*u*(3-2*u)
+      nightMix=from+(to-from)*t
+      if(!turn || u===1) [lon,lat]=loc
       else{
-        const t=u*u*(3-2*u)
         const [x,y,z]=a.map((v,i)=>v*Math.sin((1-t)*angle)+b[i]*Math.sin(t*angle))
         lon=Math.atan2(y,x)/rad
         lat=Math.atan2(z,Math.hypot(x,y))/rad
-        flight=requestAnimationFrame(move)
       }
+      if(u<1)flight=requestAnimationFrame(move)
       draw()
     }
     if(duration) flight=requestAnimationFrame(move)
@@ -448,25 +446,30 @@
     if(button) focus(cities.find(c=>c.id===button.dataset.city))
   })
   function recenter(){
-    rotateTo(visiting?(region?regionPoint(region):[112,25]):selected.loc)
+    rotateTo(visiting?(regionPoints[region] || selected.loc):selected.loc)
   }
   $('.atlas-reset').onclick=recenter
   const clampLat=n=>Math.max(-89,Math.min(89,n))
   earth.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return
+    dragged=false
     cancelAnimationFrame(flight)
+    nightMix=Number(visiting)
+    draw()
     earth.setPointerCapture(e.pointerId)
     drag={x:e.clientX,y:e.clientY,lon,lat}
   }
   earth.onpointermove=e=>{
     if(!drag||!e.isPrimary)return
+    if(!dragged && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return
+    dragged=true
     lon=drag.lon-(e.clientX-drag.x)*76/radius
     lat=clampLat(drag.lat+(e.clientY-drag.y)*76/radius)
     cancelAnimationFrame(flight)
     flight=requestAnimationFrame(draw)
   }
-  earth.onpointerup=e=>{
-    if(!drag||!e.isPrimary||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)return
+  earth.onclick=e=>{
+    if(dragged){dragged=false;return}
     const rect=earth.getBoundingClientRect()
     if(visiting)return pickRegion(e.clientX-rect.left,e.clientY-rect.top)
     let nearest, best=12
@@ -485,6 +488,7 @@
     if(!direction)return
     e.preventDefault()
     cancelAnimationFrame(flight)
+    nightMix=Number(visiting)
     lon+=direction[0]
     lat=clampLat(lat+direction[1])
     draw()
@@ -498,16 +502,21 @@
     center=size/2
     radius=center-3
     projection.translate([center,center]).scale(radius)
-    ocean=context.createRadialGradient(center*.65,center*.4,0,center,center,radius)
-    ocean.addColorStop(0,'#fff')
-    ocean.addColorStop(.7,'#f2f8ff')
-    ocean.addColorStop(1,'#dbeafc')
-    landColor=context.createLinearGradient(0,0,size,size)
-    landColor.addColorStop(0,'#bad7f9')
-    landColor.addColorStop(1,'#81b1e9')
-    shade=context.createRadialGradient(center*.75,center*.6,0,center,center,radius)
-    shade.addColorStop(.7,'#184eb600')
-    shade.addColorStop(1,'#2050a51f')
+    function surfaceColors(water,continents,coast){
+      const ocean=context.createRadialGradient(center*.62,center*.45,0,center,center,radius)
+      const land=context.createRadialGradient(center*.61,center*.48,0,center*.8,center*.82,radius*1.25)
+      water.forEach((color,i)=>ocean.addColorStop(i/2,color))
+      continents.forEach((color,i)=>land.addColorStop(i/2,color))
+      return {ocean,land,coast}
+    }
+    day=surfaceColors(['#ffffff','#eef6ff','#d8e8fa'],['#b3d4f6','#91bce9','#6a9dd4'],'#f9fcffcf')
+    night=surfaceColors(['#2c577f','#1a4067','#102b50'],['#638fb9','#4474a2','#29527f'],'#b5dcf64a')
+    shade=context.createRadialGradient(center*.7,center*.54,0,center,center,radius)
+    shade.addColorStop(.45,'#09244b00')
+    shade.addColorStop(.85,'#09244b16')
+    shade.addColorStop(.98,'#09244b47')
+    shade.addColorStop(1,'#7099c41f')
+
     draw()
   }).observe(earth)
   new ResizeObserver(()=>{if(!visiting)indicate()}).observe($('.city-index'))
