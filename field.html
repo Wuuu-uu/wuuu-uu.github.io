@@ -11,7 +11,20 @@
   <link rel="preload" as="image" href="assets/gallery/portrait.png">
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="field.css">
-  <script defer src="albums.js"></script>
+  <style>
+    @media (orientation: landscape) {
+      #frames:has(.frame:nth-child(5):last-child) {
+        grid-template-columns: .85fr .8fr 1.15fr 1.15fr 1.1fr;
+        gap: 1.5vw;
+      }
+    }
+    @media (orientation: portrait) {
+      .album:has(.frame:nth-child(5):last-child) { padding-block: 2.5vh 0 }
+      #frames:has(.frame:nth-child(5):last-child) { row-gap: 4vw }
+      #frames .frame:nth-child(5):last-child { grid-column: 1 / -1 }
+    }
+  </style>
+  <script defer src="albums.js?v=xuanwu-5"></script>
 
   <script defer src="common.js"></script>
   <script defer src="assets/gallery/pixels.js"></script>

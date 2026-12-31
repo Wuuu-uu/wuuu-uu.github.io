@@ -26,7 +26,11 @@ nav a:hover::after { content:''; position:absolute; inset:auto 0 4px; height:1px
 #portrait img { width:85%; height:100%; margin-inline:auto; object-fit:cover; object-position:50% 65%; }
 #portrait:hover { box-shadow:0 0 0 2px #184eb63d; }
 h1,h2,h3 { color:var(--ink); }
-h1 { font:500 58px/1.08 var(--serif); letter-spacing:-.047em; word-spacing:.06em; margin-left:-2px; }
+h1 { font:500 58px/1.08 var(--serif); letter-spacing:-.047em; word-spacing:.06em; margin-left:-2px; white-space:nowrap; }
+#name [lang="zh-Hans"] {
+  font:500 .68em/1 "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  letter-spacing:.04em; vertical-align:.08em; margin-left:.08em;
+}
 #bio { font-size:17.5px; letter-spacing:-.006em; line-height:1.53; margin-top:14px; text-wrap:pretty; }
 #bio p+p { margin-top:12px; }
 #bio a, .timeline a { font-weight:530; }

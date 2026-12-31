@@ -4,10 +4,11 @@ const portrait = {
 }
 const albums = [
   {id:'2026-10-24', title:'24 October 2026', event:'Operation Xuanwu', frames:[
-    {id:'canopy', alt:'A player under a canopy of bright green leaves.',ratio:3/4},
-    {id:'red', alt:'A helmet and armband lit by red light at night.',ratio:4/3},
-    {id:'green', alt:'A camouflaged player with amber lenses among tangled branches.',ratio:3/4},
-    {id:'armband', alt:'Sunlight across a dark helmet and a red armband.',ratio:3/4}
+    {id:'xuanwu-woods', alt:'A player with a red armband looking into sunlit woods.',ratio:3/4},
+    {id:'xuanwu-rimlight', alt:'A figure seen from behind, outlined in red and blue light.',ratio:2/3},
+    {id:'xuanwu-path', alt:'Players lying low on a path with a teammate kneeling behind them.',ratio:2895/1628},
+    {id:'xuanwu-channel', alt:'Players moving along a curved blue channel.',ratio:1271/715},
+    {id:'xuanwu-map', alt:'An overhead field map with red and blue team markers.',ratio:2940/1846}
   ]},
   {id:'2026-08-01', title:'1 August 2026', event:'Operation Monsoon II', frames:[
     {id:'pavilion', alt:'A player in black standing under the timber roof of a pavilion.',ratio:3/4},

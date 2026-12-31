@@ -1,15 +1,16 @@
 #atlas-heading { display:flex; align-items:baseline; gap:20px }
-#atlas-heading button {
-  min-height:44px; letter-spacing:inherit; font-weight:500;
+#visitors { scroll-margin-top:inherit }
+#atlas-heading a {
+  display:flex; align-items:center; min-height:44px; letter-spacing:inherit; font-weight:500;
   line-height:1.15; text-align:left; color:var(--ink)
 }
-#atlas-heading button[aria-pressed=false] { color:#64768b; font-size:.74em }
-#atlas-heading button+button { position:relative; padding-left:21px }
-#atlas-heading button+button::before {
+#atlas-heading a[aria-current=false] { color:#345e8c; font-size:.84em }
+#atlas-heading a+a { position:relative; padding-left:21px }
+#atlas-heading a+a::before {
   content:""; position:absolute; left:0; height:21px; top:calc(50% - 13px);
   width:1px; background:#c6d2e0; transform:skewX(-16deg)
 }
-#atlas-heading button:hover { color:var(--blue) }
+#atlas-heading a:hover { color:var(--blue); text-decoration:none }
 #globe {
   display:grid; grid-template-columns:43% 1fr; gap:6%; align-items:center;
   margin-top:14px; color:var(--ink);
@@ -80,7 +81,9 @@
 .visitor-total { font:500 30px/1.08 var(--serif); letter-spacing:-.025em }
 .visitor-total strong { font:530 52px/1 var(--serif); color:#123f81 }
 .visitor-status,.visitor-note { font-size:15px; line-height:1.45; color:#536780 }
-.visitor-status { margin:8px 0 26px }
+.visitor-feedback { display:flex; align-items:center; gap:12px; margin:8px 0 26px }
+.visitor-retry { flex:none; min-height:44px; padding:0 6px; color:var(--blue); font-weight:600 }
+.visitor-retry:hover { text-decoration:underline; text-underline-offset:4px }
 .visitor-heading { font-size:14px; font-weight:590; padding-bottom:7px; color:#536780 }
 .visitor-pick { border-block:1px solid var(--line) }
 .visitor-pick select {
@@ -114,7 +117,7 @@
   .city-group + .city-group { margin-top:10px }
   .visitor-total { font-size:25px }
   .visitor-total strong { font-size:42px }
-  .visitor-status { margin-bottom:20px }
+  .visitor-feedback { margin-bottom:20px }
   .visitor-info { padding-top:6px }
   .atlas-record { grid-template-columns:40px 1fr; gap:1px 12px; margin-block:4px; min-height:53px }
   .atlas-record>img,.atlas-insignia { grid-row:1/3 }
@@ -126,5 +129,5 @@
   .city-group svg { width:34px }
   .map-labels button { font-size:11px }
   #atlas-heading { gap:15px }
-  #atlas-heading button+button { padding-left:16px }
+  #atlas-heading a+a { padding-left:16px }
 }

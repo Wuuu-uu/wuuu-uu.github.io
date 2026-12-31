@@ -1,7 +1,7 @@
 (() => {
   const {regions,geoOrthographic,geoPath,geoGraticule10,geoCentroid,geoContains}=LinAtlas
   // 只有正式主页使用线上计数地址，本地演示由预览服务单独配置。
-  const visitsEndpoint='https://linwu-homepage.wuuu-uu.workers.dev/visits'
+  const visitsEndpoint='https://linwu-visits.pages.dev/visits'
   const cities=[
     {id:'shanghai',name:'Shanghai',loc:[121.474,31.230],offset:[.36,.22],sites:['sjtu','sai']},
     {id:'beijing',name:'Beijing',loc:[116.407,39.904],offset:[-.34,-.31],sites:['pku','thunlp']},
@@ -18,7 +18,6 @@
   const root=$('#globe')
   const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname)
   const endpoint=local ? root.dataset.visitsApi : location.origin==='https://wuuu-uu.github.io' ? visitsEndpoint : ''
-  const preview=local || location.protocol==='file:'
   const landmarks={
     shanghai:`<path d="M3 39h50M8 39V28h5v11m24 0V17l6-4 2 26m-6-17 4-2M47 39V25h3v14"/>
       <path d="M24 2v7m-1 0h2l1 5m-4 0 1-5m-1 11-1 4m5-4 1 4m-4-4v4m2-4v4M20 33l-4 6m7-5-2 5m4-5 2 5m1-6 5 6"/>
@@ -41,11 +40,6 @@
   const list=(cities,art=false)=>cities.map(c=>`<button type="button" data-city="${c.id}"${c.paper?' class="conference"':''}>
     ${art?`<svg viewBox="0 0 56 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${landmarks[c.id]}</svg>`:''}<span>${c.name}</span></button>`).join('')
   const heading=$('#atlas-heading')
-  function enableVisitors(){
-    heading.innerHTML=`<button type="button" data-view="atlas" aria-pressed="true">My Atlas</button>
-      <button type="button" data-view="visitors" aria-pressed="false">Visitors</button>`
-    for(const btn of heading.children)btn.onclick=()=>switchView(btn.dataset.view==='visitors')
-  }
   root.innerHTML=`<div class="atlas-stage">
     <div class="atlas-map">
       <canvas class="atlas-earth" tabindex="0" aria-label="Rotatable globe. Drag to rotate, use arrow keys to turn, or press Home to recenter."></canvas>
@@ -71,7 +65,10 @@
   </div>
   <div class="visitor-info" hidden>
     <div class="visitor-total"><span>Homepage views</span><strong aria-live="polite">—</strong></div>
-    <p class="visitor-status" role="status"></p>
+    <div class="visitor-feedback">
+      <p class="visitor-status" role="status"></p>
+      <button type="button" class="visitor-retry" hidden>Retry</button>
+    </div>
     <div class="visitor-heading"><label for="visitor-region">Country or region</label><span>Views</span></div>
     <div class="visitor-pick">
       <select id="visitor-region"></select><output for="visitor-region">—</output>
@@ -132,10 +129,17 @@
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
   const unit=v=>Math.max(-1,Math.min(1,v))
 
-  const areas=new Map(regions.filter(f=>f.id!=='-99').map(f=>[f.id,f]))
+  const reportingRegion=code=>['HK','MO','TW'].includes(code)?'CN':code
+  const areas=new Map(regions.filter(f=>f.id!=='-99' && reportingRegion(f.id)===f.id).map(f=>[f.id,f]))
+  // 缓存的旧底图可能分开存放这些轮廓。合并选区并保留海岸线。
+  const china=regions.filter(f=>reportingRegion(f.id)==='CN')
+  if(china.length>1)areas.set('CN',{type:'FeatureCollection',features:china})
+  const smallParts=china.filter(f=>f.id==='HK'||f.id==='MO').map(f=>geoCentroid(f))
   const picker=$('#visitor-region')
   const ranking=$('.visitor-ranking')
+  const retry=$('.visitor-retry')
   const names=new Intl.DisplayNames('en',{type:'region'})
+  const regionName=code=>code==='CN'?'China':names.of(code)
   const number=new Intl.NumberFormat('en')
   const summary=root.dataset.visits
   let counts, ranked=[], region=''
@@ -159,10 +163,14 @@
   }
 
   function showCounts(data,notice){
-    counts=data
+    counts=data && {}
+    for(const [id,n] of Object.entries(data || {})){
+      const code=reportingRegion(id)
+      counts[code]=(counts[code] || 0)+n
+    }
     let total=0, unknown=0
     ranked=[]
-    for(const [code,n] of Object.entries(data || {})){
+    for(const [code,n] of Object.entries(counts || {})){
       total+=n
       if(areas.has(code)) ranked.push({code,n,loc:regionPoint(code)})
       else unknown+=n
@@ -177,7 +185,7 @@
       const button=document.createElement('button')
       button.type='button'
       button.dataset.region=code
-      button.textContent=names.of(code)
+      button.textContent=regionName(code)
       const amount=document.createElement('strong')
       amount.textContent=number.format(n)
       button.append(amount)
@@ -187,21 +195,55 @@
     selectRegion(region || ranked[0]?.code || '')
   }
 
-  // 每个首页文档只在激活后请求一次。切换模式、筛选和旋转都只读内存。
-  async function loadCounts(){
+  async function requestCounts(method){
+    const controller=new AbortController()
+    const timer=setTimeout(()=>controller.abort(),4000)
+    try{
+      const response=await fetch(endpoint,{
+        method,credentials:'omit',referrerPolicy:'origin',cache:'no-store',signal:controller.signal
+      })
+      if(!response.ok)throw Error('View counts unavailable: '+response.status)
+      const data=await response.json()
+      if(!data || Array.isArray(data) || typeof data!=='object' ||
+        Object.values(data).some(n=>!Number.isSafeInteger(n) || n<=0))throw Error('Invalid view counts')
+      return data
+    }finally{
+      clearTimeout(timer)
+    }
+  }
+
+  // 计数响应丢失时，数据库可能已经写入。恢复和手动重试都只读。
+  async function readCounts(){
+    retry.hidden=true
+    showCounts(null,'Loading saved totals…')
+    let data
+    try{
+      data=await requestCounts('GET')
+    }catch{
+      showCounts(null,navigator.onLine?'Page views are temporarily unavailable.':'You’re offline. Reconnect to load page views.')
+      retry.hidden=false
+      return
+    }
+    showCounts(data,'Showing saved totals. This view may not be included.')
+  }
+  retry.onclick=readCounts
+
+  async function start(){
     if(summary)return showCounts(JSON.parse(summary))
-    if(location.protocol==='file:' || !navigator.onLine)return showCounts(null,'Offline. Page views are not recorded.')
     if(!endpoint)return showCounts(null,'View counting is not enabled on this site.')
+    if(!navigator.onLine){
+      showCounts(null,'You’re offline. Reconnect to load page views.')
+      retry.hidden=false
+      return
+    }
     showCounts(null,'Loading page views…')
-    const response=await fetch(endpoint,{
-      method:'POST',credentials:'omit',referrerPolicy:'origin',cache:'no-store',signal:AbortSignal.timeout(8000)
-    })
-    if(!response.ok)throw Error('View counts unavailable: '+response.status)
-    const data=await response.json()
-    if(!data || Array.isArray(data) || typeof data!=='object' ||
-      Object.values(data).some(n=>!Number.isSafeInteger(n) || n<=0))throw Error('Invalid view counts')
+    let data
+    try{
+      data=await requestCounts('POST')
+    }catch{
+      return readCounts()
+    }
     showCounts(data)
-    if(!preview)enableVisitors()
   }
 
   function drawRegions(camera){
@@ -256,14 +298,19 @@
       if(d<distance){nearest=mark.code;distance=d}
     }
     const point=projection.invert([x,y])
-    const code=nearest || regions.find(f=>geoContains(f,point))?.id
+    const code=reportingRegion(nearest || regions.find(f=>geoContains(f,point))?.id)
     if(areas.has(code))selectRegion(code)
+    // 旧底图的微小区域在手机上可能不足一个像素，允许触点取整误差。
+    else if(smallParts.some(loc=>{
+      const [cx,cy]=projection(loc)
+      return dot(camera,cartesian(loc))>0 && Math.hypot(cx-x,cy-y)<=1
+    }))selectRegion('CN')
   }
 
   function switchView(next){
     if(visiting===next)return
     visiting=next
-    for(const button of heading.children)button.setAttribute('aria-pressed',button.dataset.view===(next?'visitors':'atlas'))
+    for(const link of heading.children)link.setAttribute('aria-current',link.hash===(next?'#visitors':'#atlas')?'location':'false')
     $('.atlas-info').hidden=next
     $('.map-labels').hidden=next
     $('.visitor-info').hidden=!next
@@ -271,7 +318,7 @@
     $('.atlas-reset').setAttribute('aria-label',next?'Recenter the visitor map':'Recenter the globe on the selected city')
     if(next){
       if(!picker.options.length){
-        const all=Array.from(areas.keys(),code=>new Option(names.of(code),code))
+        const all=Array.from(areas.keys(),code=>new Option(regionName(code),code))
         picker.replaceChildren(new Option('Explore regions',''),...all.sort((a,b)=>a.text.localeCompare(b.text,'en')))
       }
       selectRegion(region,false)
@@ -279,8 +326,6 @@
     recenter()
   }
   picker.onchange=()=>selectRegion(picker.value)
-  if(preview)enableVisitors()
-  $('#toc a[href="#atlas"]').addEventListener('click',()=>switchView(false))
 
   const markers=new Map()
   function draw(){
@@ -449,6 +494,7 @@
     const pixels=Math.round(size*Math.min(2,devicePixelRatio))
     earth.width=earth.height=pixels
     context.scale(pixels/size,pixels/size)
+    context.lineJoin='round'
     center=size/2
     radius=center-3
     projection.translate([center,center]).scale(radius)
@@ -467,11 +513,17 @@
   new ResizeObserver(()=>{if(!visiting)indicate()}).observe($('.city-index'))
   detail(selected)
   document.fonts.ready.then(()=>{if(!visiting)indicate();draw()})
-  function start(){
-    loadCounts().catch(()=>showCounts(null,'Page views are temporarily unavailable.'))
-  }
-  if(endpoint || preview){
-    if(document.prerendering)document.addEventListener('prerenderingchange',start,{once:true})
-    else start()
-  }
+  const syncView=()=>switchView(location.hash==='#visitors')
+  window.addEventListener('hashchange',syncView)
+  syncView()
+  // WebKit 刷新时可能在论文排版完成前恢复滚动位置。
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted || !['#atlas','#visitors'].includes(location.hash))return
+    requestAnimationFrame(()=>{
+      const box=heading.getBoundingClientRect()
+      if(box.top<$('.site-top').offsetHeight || box.bottom>innerHeight)$('#atlas').scrollIntoView()
+    })
+  },{once:true})
+  if(document.prerendering)document.addEventListener('prerenderingchange',start,{once:true})
+  else start()
 })()

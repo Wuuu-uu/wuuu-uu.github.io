@@ -184,12 +184,12 @@ function institutions(id, rows) {
   }).join('')
 }
 
-const nav = {about:label('about'),news:'Activity',papers:label('papers'),experience:'Experience',education:label('education'),honors:'Honors',atlas:label('atlas')}
+const nav = {about:label('about'),news:'Activity',papers:label('papers'),experience:'Experience',education:label('education'),honors:'Honors',atlas:label('atlas'),visitors:'Visitors'}
 $('#toc').innerHTML = Object.entries(nav).map(([key,name])=>`<a href="#${key}">${name}</a>`).join('')
 $('#toc').setAttribute('aria-label',label('nav'))
 $('#menu').setAttribute('aria-label',label('nav'))
 menu(false)
-$('#name').textContent=profile.name
+$('#name [lang="en"]').textContent=profile.name
 $('#portrait').innerHTML=`<img src="${profile.photo}" alt="${profile.name}" width="960" height="1280">`
 $('#portrait').setAttribute('aria-label','Enlarge portrait of Lin Wu')
 $('#portrait').title='Enlarge portrait'

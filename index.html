@@ -9,15 +9,15 @@
   <title>Lin Wu · Shanghai Jiao Tong University</title>
   <link rel="icon" href="assets/art/mark.svg">
   <link rel="stylesheet" href="base.css">
-  <link rel="stylesheet" href="academic.css">
-  <link rel="stylesheet" href="globe.css">
+  <link rel="stylesheet" href="academic.css?v=name-1">
+  <link rel="stylesheet" href="globe.css?v=visitors-2">
   <script defer src="profile.js"></script>
   <script defer src="papers.js"></script>
 
   <script defer src="common.js"></script>
-  <script defer src="academic.js"></script>
+  <script defer src="academic.js?v=name-1"></script>
   <script defer src="assets/globe/atlas.js"></script>
-  <script defer src="globe.js"></script>
+  <script defer src="globe.js?v=visitors-3"></script>
   <script defer src="weave.js"></script>
 </head>
 <body class="academic" id="top">
@@ -30,7 +30,7 @@
   </header>
   <main class="page">
     <section class="intro" id="about" aria-labelledby="name">
-      <h1 id="name"></h1>
+      <h1 id="name"><span lang="en"></span> <span lang="zh-Hans">武霖</span></h1>
       <button id="portrait" type="button"></button>
       <div id="bio"></div>
       <div class="contact"></div>
@@ -49,7 +49,15 @@
     <section id="experience"><h2 data-text="experience"></h2><ul class="institutions"></ul></section>
     <section id="education"><h2 data-text="education"></h2><ul class="institutions"></ul></section>
     <section id="honors"><h2 data-text="honors"></h2><div class="timeline"></div></section>
-    <section id="atlas" aria-labelledby="atlas-heading"><h2 id="atlas-heading" data-text="atlas"></h2><div id="globe"></div></section>
+    <section id="atlas" aria-labelledby="atlas-heading">
+      <div id="visitors">
+        <h2 id="atlas-heading">
+          <a href="#atlas" data-view="atlas" aria-current="location">My Atlas</a>
+          <a href="#visitors" data-view="visitors" aria-current="false">Visitors</a>
+        </h2>
+      </div>
+      <div id="globe"></div>
+    </section>
   </main>
   <footer class="page site-foot">
     <span>© 2026 Lin Wu</span>
