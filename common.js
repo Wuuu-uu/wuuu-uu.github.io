@@ -9,7 +9,7 @@ const labels = {
   about:'About', news:'Recent activity', papers:'Publications',
   experience:'Research & internships', education:'Education',
   honors:'Honors & awards', atlas:'My Atlas', top:'Back to top',
-  close:'Close', gallery:'Habit', home:'Lin Wu',
+  close:'Close', gallery:'Hobby', home:'Lin Wu',
   manual:'Select the text to copy it.',
   copy:'Copy email', copied:'Email copied', bib:'Copy BibTeX', cited:'BibTeX copied',
   abstract:'Abstract', nav:'Main navigation'
