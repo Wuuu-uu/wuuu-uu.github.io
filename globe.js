@@ -83,6 +83,7 @@
   let selected=cities[0]
   let [lon,lat]=selected.loc
   let radius,center,day,night,shade,drag,flight
+  let dark
   let visiting=false, dragged=false, nightMix=0
 
   function indicate(){
@@ -92,7 +93,7 @@
     Object.assign($('.city-indicator').style,{
       width:text.width+'px',
       transform:`translate(${text.left-bounds.left}px,${text.bottom-bounds.top+4}px)`,
-      background:selected.paper?'#a64c17':'#184eb6'
+      background:selected.paper?'var(--warm,#a64c17)':'var(--blue)'
     })
   }
 
@@ -371,7 +372,7 @@
       if(top==null){pin.style.visibility='hidden';continue}
       labels.push({x:left,y:top,right:left+w})
       pin.style.transform='translate('+left+'px,'+top+'px)'
-      const color=city.paper?'#9b4918':'#174faa'
+      const color=city.paper?(dark?'#ffbd79':'#9b4918'):(dark?'#e4f5ff':'#174faa')
       const active=city===selected
       c.strokeStyle=color
       c.globalAlpha=active ? .82 : .48
@@ -404,7 +405,7 @@
       c.beginPath()
       if(city.paper){c.rotate(Math.PI/4);c.rect(-2.7,-2.7,5.4,5.4)}
       else c.arc(0,0,active?3.3:2.1,0,2*Math.PI)
-      c.strokeStyle='#fff'
+      c.strokeStyle=dark?'#122e52':'#fff'
       c.lineWidth=1.6
       c.stroke()
       c.fill()
@@ -493,6 +494,23 @@
     lat=clampLat(lat+direction[1])
     draw()
   }
+  function colorGlobe(){
+    if(!center)return
+    dark=document.documentElement.dataset.theme==='dark'
+    function surfaceColors(water,continents,coast){
+      const ocean=context.createRadialGradient(center*.62,center*.45,0,center,center,radius)
+      const land=context.createRadialGradient(center*.61,center*.48,0,center*.8,center*.82,radius*1.25)
+      water.forEach((color,i)=>ocean.addColorStop(i/2,color))
+      continents.forEach((color,i)=>land.addColorStop(i/2,color))
+      return {ocean,land,coast}
+    }
+    day=dark
+      ?surfaceColors(['#416788','#294967','#172f50'],['#a3c5e5','#729ac3','#4a709b'],'#c4e2ff75')
+      :surfaceColors(['#ffffff','#eef6ff','#d8e8fa'],['#b3d4f6','#91bce9','#6a9dd4'],'#f9fcffcf')
+    night=surfaceColors(['#2c577f','#1a4067','#102b50'],['#638fb9','#4474a2','#29527f'],'#b5dcf64a')
+    draw()
+  }
+  new MutationObserver(colorGlobe).observe(document.documentElement,{attributeFilter:['data-theme']})
   new ResizeObserver(()=>{
     const size=earth.clientWidth
     const pixels=Math.round(size*Math.min(2,devicePixelRatio))
@@ -502,22 +520,13 @@
     center=size/2
     radius=center-3
     projection.translate([center,center]).scale(radius)
-    function surfaceColors(water,continents,coast){
-      const ocean=context.createRadialGradient(center*.62,center*.45,0,center,center,radius)
-      const land=context.createRadialGradient(center*.61,center*.48,0,center*.8,center*.82,radius*1.25)
-      water.forEach((color,i)=>ocean.addColorStop(i/2,color))
-      continents.forEach((color,i)=>land.addColorStop(i/2,color))
-      return {ocean,land,coast}
-    }
-    day=surfaceColors(['#ffffff','#eef6ff','#d8e8fa'],['#b3d4f6','#91bce9','#6a9dd4'],'#f9fcffcf')
-    night=surfaceColors(['#2c577f','#1a4067','#102b50'],['#638fb9','#4474a2','#29527f'],'#b5dcf64a')
     shade=context.createRadialGradient(center*.7,center*.54,0,center,center,radius)
     shade.addColorStop(.45,'#09244b00')
     shade.addColorStop(.85,'#09244b16')
     shade.addColorStop(.98,'#09244b47')
     shade.addColorStop(1,'#7099c41f')
 
-    draw()
+    colorGlobe()
   }).observe(earth)
   new ResizeObserver(()=>{if(!visiting)indicate()}).observe($('.city-index'))
   detail(selected)
@@ -525,9 +534,10 @@
   const syncView=()=>switchView(location.hash==='#visitors')
   window.addEventListener('hashchange',syncView)
   syncView()
-  // WebKit 刷新时可能在论文排版完成前恢复滚动位置。
+  // WebKit 刷新时可能过早定位地图。前进和后退由浏览器恢复原来的阅读位置。
   window.addEventListener('pageshow',event=>{
-    if(event.persisted || !['#atlas','#visitors'].includes(location.hash))return
+    if(event.persisted || performance.getEntriesByType('navigation')[0]?.type==='back_forward')return
+    if(!['#atlas','#visitors'].includes(location.hash))return
     requestAnimationFrame(()=>{
       const box=heading.getBoundingClientRect()
       if(box.top<$('.site-top').offsetHeight || box.bottom>innerHeight)$('#atlas').scrollIntoView()

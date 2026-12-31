@@ -150,6 +150,22 @@ $('#dismiss').onclick=()=>lightbox.close()
 lightbox.onclick=e=>{if(e.target===lightbox) lightbox.close()}
 $('#portrait').onclick=()=>showImage(profile.photo,profile.name,profile.name)
 
+const themeButton = $('#theme')
+function updateTheme() {
+  applyTheme()
+  const action = document.documentElement.dataset.theme==='dark' ? 'Switch to light mode' : 'Switch to dark mode'
+  themeButton.title = action
+  themeButton.setAttribute('aria-label',action)
+}
+themeButton.onclick=()=>{
+  chosenTheme = document.documentElement.dataset.theme==='dark' ? 'light' : 'dark'
+  updateTheme()
+  try { localStorage.setItem(themeKey,chosenTheme) } catch { /* 本页仍然保留选择。 */ }
+  themeButton.focus({preventScroll:true})
+}
+systemDark.addEventListener('change',()=>{ if(!chosenTheme) updateTheme() })
+updateTheme()
+
 function menu(open) {
   $('.bar').classList.toggle('open',open)
   $('#menu').setAttribute('aria-expanded',open)
@@ -159,7 +175,15 @@ $('#menu').onclick=()=>{
   menu(!$('.bar').classList.contains('open'))
   if ($('.bar.open')) $('#toc a').focus({preventScroll:true})
 }
-document.addEventListener('click',e=>{if(!e.composedPath().includes($('#menu')) && $('.bar.open')) menu(false)})
+$('#toc').addEventListener('click',e=>{
+  if($('.bar.open') && e.target.closest('a')) menu(false)
+})
+function closeOutsideMenu(event) {
+  if($('.bar.open') && !event.target.closest('.bar')) menu(false)
+}
+document.addEventListener('pointerdown',closeOutsideMenu)
+document.addEventListener('focusin',closeOutsideMenu)
+matchMedia('(max-width:880px)').addEventListener('change',()=>menu(false))
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && $('.bar.open')) { menu(false); $('#menu').focus() }
   if(e.key==='/' && !e.metaKey && !e.ctrlKey && !e.altKey && !lightbox.open && !$('#copy-manually').open && e.target!==search) {
@@ -190,6 +214,7 @@ $('#toc').setAttribute('aria-label',label('nav'))
 $('#menu').setAttribute('aria-label',label('nav'))
 menu(false)
 $('#name [lang="en"]').textContent=profile.name
+$('.back-home').textContent=profile.name
 $('#portrait').innerHTML=`<img src="${profile.photo}" alt="${profile.name}" width="960" height="1280">`
 $('#portrait').setAttribute('aria-label','Enlarge portrait of Lin Wu')
 $('#portrait').title='Enlarge portrait'
@@ -214,4 +239,52 @@ if(edition) {
 }
 $('#publications').innerHTML = papers.map(paperRow).join('')
 applyFilters()
+
+const header = $('.site-top')
+const sections = [...$$('main > section')]
+const destinations = new Map([...$$('#toc a')].map(link=>[link.hash.slice(1),link]))
+let currentLink
+function updateNavigation() {
+  const titleGone = $('#name').getBoundingClientRect().bottom <= 0
+  const barBottom = header.getBoundingClientRect().bottom
+  let section = sections.findLast(node=>node.getBoundingClientRect().top <= barBottom + 48) || sections[0]
+  // 页面末尾可能同时容纳多个栏目，切换地图视图也会改变剩余高度。
+  const atlas = $('#atlas')
+  if(scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+    const target = document.getElementById(location.hash.slice(1))?.closest('main > section')
+    section = target && target.getBoundingClientRect().top >= barBottom ? target : atlas
+  } else if(section.id==='honors' && section.getBoundingClientRect().top < barBottom && atlas.getBoundingClientRect().top <= innerHeight/2) {
+    section = atlas
+  }
+  const id = section.id==='atlas' && location.hash==='#visitors' ? 'visitors' : section.id
+  const link = destinations.get(id)
+  header.classList.toggle('compact',titleGone)
+  if(currentLink===link) return
+  currentLink?.removeAttribute('aria-current')
+  link.setAttribute('aria-current','location')
+  currentLink = link
+}
+addEventListener('scroll',updateNavigation,{passive:true})
+addEventListener('resize',updateNavigation)
+addEventListener('pageshow',updateNavigation)
+addEventListener('hashchange',updateNavigation)
+new ResizeObserver(updateNavigation).observe($('main'))
+updateNavigation()
+
+// WebKit 从影集后退时可能重新定位到地图标题。记住离开前距页尾的距离。
+document.addEventListener('click',event=>{
+  if(!event.target.closest('.seam,.atlas-insignia') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const hobbyGap = document.documentElement.scrollHeight - innerHeight - scrollY
+  history.replaceState({...history.state,hobbyGap},'')
+})
+addEventListener('pageshow',event=>{
+  if(history.state?.hobbyGap==null) return
+  const {hobbyGap,...rest} = history.state
+  history.replaceState(rest,'')
+  if(event.persisted || performance.getEntriesByType('navigation')[0]?.type!=='back_forward') return
+  // 让带锚点的首帧排版完成，再恢复离开时的位置。
+  document.fonts.ready.then(()=>requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight - innerHeight - hobbyGap))
+  }))
+})
 $('#dismiss').setAttribute('aria-label',label('close'))

@@ -100,6 +100,28 @@
 .visitor-unknown { min-height:44px; padding:0 2px 0 15px; color:#536780 }
 .visitor-note { margin-top:12px; max-width:47ch; font-size:14px }
 
+[data-theme=dark] #atlas-heading a[aria-current=false] { color:#a7c3e5 }
+[data-theme=dark] #atlas-heading a+a::before { background:#57708e }
+[data-theme=dark] #atlas-heading a:hover { color:var(--blue) }
+[data-theme=dark] .city-group p { color:#b3c6dc }
+[data-theme=dark] .city-group button { color:#c0d1e5 }
+[data-theme=dark] .city-group svg { color:#8eaac9 }
+[data-theme=dark] .city-group [aria-pressed=true] { color:var(--ink) }
+[data-theme=dark] .city-group button:is(:hover,[aria-pressed=true]) svg { color:var(--blue) }
+[data-theme=dark] .conferences button:is(:hover,[aria-pressed=true]) svg,
+[data-theme=dark] .conference-detail .venue-link { color:var(--warm) }
+[data-theme=dark] .conferences p::before { background:var(--warm) }
+[data-theme=dark] :is(.visitor-status,.visitor-note,.visitor-heading,.visitor-unknown) { color:var(--faint) }
+[data-theme=dark] .visitor-total strong { color:var(--blue) }
+[data-theme=dark] .visitor-ranking [aria-pressed=true]::before { background:var(--warm) }
+[data-theme=dark] .atlas-earth { box-shadow:0 0 0 1px #a2c9f424, 0 8px 34px #030c1e40 }
+[data-theme=dark] .map-labels button { color:#e2efff }
+[data-theme=dark] .map-labels span {
+  -webkit-text-stroke-color:#173350ed; text-shadow:0 0 4px #112d52;
+}
+[data-theme=dark] #globe .map-labels [aria-pressed=true] { color:white }
+[data-theme=dark] #globe .map-labels .conference[aria-pressed=true] { color:#ffd2a2 }
+
 @media(max-width:980px) {
   #globe { grid-template-columns:41% 1fr; gap:4% }
   .map-labels button { font-size:12px; padding:0 6px }
